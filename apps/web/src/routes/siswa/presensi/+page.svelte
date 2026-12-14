@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
+		finalisasiPresensiHariIni,
 		muatPresensi,
 		PresensiBox,
-		RiwayatPresensiBox,
-		tandaiAlpaHariIni
+		RiwayatPresensiBox
 	} from '#lib/features/student/presensi/index.ts';
 
 	onMount(() => {
 		muatPresensi();
-		tandaiAlpaHariIni();
+		finalisasiPresensiHariIni();
 
-		const interval = setInterval(() => tandaiAlpaHariIni(), 30_000);
+		const interval = setInterval(() => finalisasiPresensiHariIni(), 30_000);
 		return () => clearInterval(interval);
 	});
 </script>

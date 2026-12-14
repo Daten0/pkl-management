@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { StatusPresensi, type BuktiPresensi } from '#lib/features/student/presensi/types.ts';
+	import { JAM_KERJA } from '#lib/features/student/presensi/utils/waktu.ts';
 
 	let {
 		open,
@@ -7,7 +8,10 @@
 		onTutup
 	}: {
 		open: boolean;
-		onSimpan: (status: StatusPresensi.Izin | StatusPresensi.Sakit, bukti: BuktiPresensi) => void;
+		onSimpan: (
+			status: StatusPresensi.Izin | StatusPresensi.Sakit,
+			bukti: BuktiPresensi
+		) => string | null;
 		onTutup: () => void;
 	} = $props();
 
@@ -88,11 +92,15 @@
 			return;
 		}
 
-		onSimpan(tipe === 'izin' ? StatusPresensi.Izin : StatusPresensi.Sakit, {
+		const hasil = onSimpan(tipe === 'izin' ? StatusPresensi.Izin : StatusPresensi.Sakit, {
 			nama: berkas.name,
 			tipe: berkas.type || 'application/octet-stream',
 			ukuran: berkas.size
 		});
+
+		if (hasil !== null) {
+			pesanError = hasil;
+		}
 	}
 </script>
 
@@ -122,6 +130,9 @@
 
 		<div class="flex-1 overflow-y-auto p-5">
 			<p class="mb-4 text-sm text-[#6f4e37]/70">Pilih jenis keterangan dan unggah bukti pendukung.</p>
+			<p class="mb-4 rounded-lg border border-[#e6d9cc] bg-[#f4ebe1] p-3 text-xs text-[#6f4e37]/80">
+				Pengajuan hanya dapat dilakukan pada hari kerja, Senin sampai Jumat, pukul {JAM_KERJA}.
+			</p>
 
 			<div class="grid gap-3 sm:grid-cols-2">
 				<button
