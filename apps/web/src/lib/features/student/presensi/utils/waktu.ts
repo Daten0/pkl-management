@@ -2,9 +2,10 @@ export const ZONA_WAKTU_WITA = 'Asia/Makassar';
 export const JAM_BUKA_PRESENSI = '08.00 WITA';
 export const JAM_BUKA_PULANG = '14.30 WITA';
 export const JAM_BATAS_PRESENSI = '15.00 WITA';
+export const JAM_KERJA = '08.00-15.00 WITA';
 export const DURASI_MINIMAL_MENIT = 120;
 
-export type JendelaPresensi = 'belum_dibuka' | 'dibuka' | 'ditutup';
+export type JendelaPresensi = 'belum_dibuka' | 'dibuka' | 'ditutup' | 'hari_libur';
 
 const formatterTanggalKey = new Intl.DateTimeFormat('en-CA', {
 	timeZone: ZONA_WAKTU_WITA,
@@ -19,6 +20,11 @@ const formatterTanggalLabel = new Intl.DateTimeFormat('id-ID', {
 	day: 'numeric',
 	month: 'long',
 	year: 'numeric'
+});
+
+const formatterHari = new Intl.DateTimeFormat('en-US', {
+	timeZone: ZONA_WAKTU_WITA,
+	weekday: 'short'
 });
 
 const formatterJam = new Intl.DateTimeFormat('id-ID', {
@@ -58,7 +64,15 @@ export function menitWita(date: Date = new Date()): number {
 	return Number(bagian.hour ?? 0) * 60 + Number(bagian.minute ?? 0);
 }
 
+// Single seam for a future holiday-calendar API.
+export function hariKerjaWita(date: Date = new Date()): boolean {
+	const hari = formatterHari.format(date);
+	return hari !== 'Sat' && hari !== 'Sun';
+}
+
 export function statusJendelaPresensi(date: Date = new Date()): JendelaPresensi {
+	if (!hariKerjaWita(date)) return 'hari_libur';
+
 	const menit = menitWita(date);
 
 	if (menit < 8 * 60) return 'belum_dibuka';
@@ -67,6 +81,8 @@ export function statusJendelaPresensi(date: Date = new Date()): JendelaPresensi 
 }
 
 export function statusJendelaPulang(date: Date = new Date()): JendelaPresensi {
+	if (!hariKerjaWita(date)) return 'hari_libur';
+
 	const menit = menitWita(date);
 
 	if (menit < 14 * 60 + 30) return 'belum_dibuka';

@@ -21,6 +21,7 @@
 		JAM_BATAS_PRESENSI,
 		JAM_BUKA_PRESENSI,
 		JAM_BUKA_PULANG,
+		JAM_KERJA,
 		durasiMenit,
 		formatDurasi,
 		jamWita,
@@ -28,7 +29,6 @@
 		parseJamMenit,
 		statusJendelaPresensi,
 		statusJendelaPulang,
-		tanggalLabelWita,
 		tanggalWita
 	} from '#lib/features/student/presensi/utils/waktu.ts';
 
@@ -45,6 +45,7 @@
 	let memeriksaIzin = $state(false);
 	let memuatLokasi = $state(false);
 	let pesanErrorLokasi = $state('');
+	let pesanErrorAksi = $state('');
 	let dialogLokasi = $state(false);
 	let dialogIzinSakit = $state(false);
 	let aksiMenunggu = $state<AksiPresensi | null>(null);
@@ -81,6 +82,9 @@
 			statusTampil === StatusPresensi.PresensiMasuk &&
 			presensiState.siap &&
 			!sibuk
+	);
+	let bisaIzinSakit = $derived(
+		jendela === 'dibuka' && !hariIni && presensiState.siap && !sibuk
 	);
 	let durasiHadir = $derived(
 		hariIni ? durasiMenit(hariIni.jamMasuk, hariIni.jamPulang) : null
@@ -122,7 +126,7 @@
 
 	function hitungLangkahMasuk(): LangkahState {
 		if (stepMasukSelesai) return 'selesai';
-		return statusTampil === null ? 'aktif' : 'menunggu';
+		return statusTampil === null && jendela === 'dibuka' ? 'aktif' : 'menunggu';
 	}
 
 	function hitungLangkahPulang(): LangkahState {
@@ -153,6 +157,7 @@
 		aksiMenunggu = aksi;
 		memeriksaIzin = true;
 		pesanErrorLokasi = '';
+		pesanErrorAksi = '';
 
 		const statusIzin = await cekIzinLokasi();
 		memeriksaIzin = false;
@@ -178,6 +183,7 @@
 
 		memuatLokasi = true;
 		pesanErrorLokasi = '';
+		pesanErrorAksi = '';
 
 		const hasil = await mintaLokasi();
 		memuatLokasi = false;
@@ -189,30 +195,75 @@
 		}
 
 		const waktu = new Date();
-		if (aksi === 'masuk') {
-			catatPresensiMasuk({
-				tanggal: tanggalWita(waktu),
-				tanggalLabel: tanggalLabelWita(waktu),
-				jam: jamWita(waktu),
-				lokasi: hasil.lokasi
-			});
-		} else {
-			catatPresensiPulang({ jam: jamWita(waktu), lokasi: hasil.lokasi }, waktu);
+		const berhasil =
+			aksi === 'masuk'
+				? catatPresensiMasuk({ jam: jamWita(waktu), lokasi: hasil.lokasi }, waktu)
+				: catatPresensiPulang({ jam: jamWita(waktu), lokasi: hasil.lokasi }, waktu);
+
+		if (!berhasil) {
+			pesanErrorAksi = pesanPenolakan(aksi, waktu);
+			dialogLokasi = false;
+			aksiMenunggu = null;
+			return;
 		}
 
+		pesanErrorAksi = '';
 		now = waktu;
 		dialogLokasi = false;
 		aksiMenunggu = null;
 	}
 
+	function pesanPenolakan(aksi: AksiPresensi, waktu: Date): string {
+		if (aksi === 'masuk') {
+			const jendela = statusJendelaPresensi(waktu);
+			if (jendela === 'hari_libur') {
+				return `Presensi masuk tidak dapat dilakukan pada hari libur. Presensi hanya Senin sampai Jumat pukul ${JAM_KERJA}.`;
+			}
+			if (jendela === 'belum_dibuka') {
+				return `Presensi masuk baru dibuka pukul ${JAM_BUKA_PRESENSI}.`;
+			}
+			if (jendela === 'ditutup') {
+				return `Presensi masuk sudah ditutup pukul ${JAM_BATAS_PRESENSI}.`;
+			}
+			return 'Presensi masuk hari ini sudah tercatat.';
+		}
+
+		const jendela = statusJendelaPulang(waktu);
+		if (jendela === 'hari_libur') {
+			return `Presensi pulang tidak dapat dilakukan pada hari libur. Presensi hanya Senin sampai Jumat pukul ${JAM_KERJA}.`;
+		}
+		if (jendela === 'belum_dibuka') {
+			return `Presensi pulang baru dibuka pukul ${JAM_BUKA_PULANG}.`;
+		}
+		if (jendela === 'ditutup') {
+			return `Presensi pulang sudah ditutup pukul ${JAM_BATAS_PRESENSI}.`;
+		}
+		return 'Presensi pulang memerlukan presensi masuk pada hari yang sama.';
+	}
+
 	function simpanIzinSakit(
 		status: StatusPresensi.Izin | StatusPresensi.Sakit,
 		bukti: BuktiPresensi
-	) {
+	): string | null {
 		const waktu = new Date();
-		catatIzinSakit(status, bukti, waktu);
+
+		if (!catatIzinSakit(status, bukti, waktu)) {
+			const jendela = statusJendelaPresensi(waktu);
+			if (jendela === 'hari_libur') {
+				return `Pengajuan hanya dapat dilakukan pada hari kerja, Senin sampai Jumat, pukul ${JAM_KERJA}.`;
+			}
+			if (jendela === 'belum_dibuka') {
+				return `Pengajuan baru dibuka pukul ${JAM_BUKA_PRESENSI}.`;
+			}
+			if (jendela === 'ditutup') {
+				return `Pengajuan sudah ditutup pukul ${JAM_BATAS_PRESENSI}.`;
+			}
+			return 'Presensi hari ini sudah tercatat. Pengajuan tidak dapat dilakukan.';
+		}
+
 		now = waktu;
 		dialogIzinSakit = false;
+		return null;
 	}
 </script>
 
@@ -229,7 +280,15 @@
 			</span>
 			<div class="min-w-0">
 				<p class="text-sm font-semibold">Presensi Masuk</p>
-				<p class="truncate text-xs opacity-80">{hariIni?.jamMasuk ?? 'Belum tercatat'}</p>
+				<p class="truncate text-xs opacity-80">
+					{#if hariIni?.jamMasuk}
+						{hariIni.jamMasuk}
+					{:else if jendela === 'hari_libur'}
+						Hari libur
+					{:else}
+						Belum tercatat
+					{/if}
+				</p>
 			</div>
 		</li>
 		<li
@@ -246,6 +305,8 @@
 				<p class="truncate text-xs opacity-80">
 					{#if hariIni?.jamPulang}
 						{hariIni.jamPulang}
+					{:else if jendelaPulang === 'hari_libur'}
+						Hari libur
 					{:else if jendelaPulang === 'belum_dibuka'}
 						Dibuka pukul {JAM_BUKA_PULANG}
 					{:else}
@@ -268,6 +329,8 @@
 				<p class="truncate text-xs opacity-80">
 					{#if stepHadirSelesai}
 						Final
+					{:else if jendela === 'hari_libur'}
+						Tidak berlaku
 					{:else if statusTampil === StatusPresensi.PresensiPulang}
 						Menunggu pukul {JAM_BATAS_PRESENSI}
 					{:else if statusTampil === StatusPresensi.Izin || statusTampil === StatusPresensi.Sakit}
@@ -283,6 +346,12 @@
 	</ol>
 
 	<div class="flex flex-col justify-center gap-4">
+		{#if pesanErrorAksi}
+			<div class="rounded-lg border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-700" role="alert">
+				{pesanErrorAksi}
+			</div>
+		{/if}
+
 		{#if statusTampil}
 			<div class="rounded-lg border-l-4 p-4 {kartuClass}" role="status">
 				<p class="flex items-center gap-2 font-medium">
@@ -349,7 +418,7 @@
 				<button
 					type="button"
 					onclick={() => (dialogIzinSakit = true)}
-					disabled={!presensiState.siap}
+					disabled={!bisaIzinSakit}
 					class="w-full rounded-lg border border-[#e6d9cc] bg-white px-6 py-3 font-semibold text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
 				>
 					Izin / Sakit
@@ -358,10 +427,14 @@
 			<p class="text-sm text-[#6f4e37]/70">
 				{#if !presensiState.siap || jendela === null}
 					Memuat status presensi...
+				{:else if jendela === 'hari_libur'}
+					Hari libur. Presensi dan Izin/Sakit hanya dapat dilakukan Senin sampai Jumat pukul {JAM_KERJA}.
 				{:else if jendela === 'belum_dibuka'}
-					Presensi dibuka pukul {JAM_BUKA_PRESENSI}.
+					Presensi dan Izin/Sakit dibuka pukul {JAM_BUKA_PRESENSI}.
+				{:else if jendela === 'ditutup'}
+					Presensi dan Izin/Sakit sudah ditutup pukul {JAM_BATAS_PRESENSI}.
 				{:else}
-					Silakan lakukan presensi masuk sebelum pukul {JAM_BATAS_PRESENSI}.
+					Silakan lakukan presensi masuk sebelum pukul {JAM_BATAS_PRESENSI}. Izin/Sakit dapat diajukan pada jam yang sama.
 				{/if}
 			</p>
 		{:else if statusTampil === StatusPresensi.PresensiMasuk}
@@ -387,14 +460,6 @@
 					Durasi baru {formatDurasi(durasiBerjalan)}. Pulang sekarang akan tercatat Alpa.
 				</p>
 			{/if}
-		{:else if statusTampil === StatusPresensi.Alpa}
-			<button
-				type="button"
-				onclick={() => (dialogIzinSakit = true)}
-				class="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-			>
-				Ajukan Izin/Sakit
-			</button>
 		{/if}
 	</div>
 

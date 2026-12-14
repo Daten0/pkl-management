@@ -18,7 +18,8 @@ export function statusEfektif(
 	}
 
 	const hariIni = baris.tanggal === tanggalWita(sekarang);
-	if (hariIni && statusJendelaPresensi(sekarang) !== 'ditutup') {
+	const jendela = statusJendelaPresensi(sekarang);
+	if (hariIni && (jendela === 'belum_dibuka' || jendela === 'dibuka')) {
 		return baris.status;
 	}
 
