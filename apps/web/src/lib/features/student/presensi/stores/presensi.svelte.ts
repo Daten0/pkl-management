@@ -1,30 +1,65 @@
 import { browser } from '$app/env';
-import { StatusPresensi, type RiwayatPresensi } from '#lib/features/student/presensi/types.ts';
-import { statusJendelaPresensi, tanggalLabelWita, tanggalWita } from '#lib/features/student/presensi/utils/waktu.ts';
+import {
+	StatusPresensi,
+	type BuktiPresensi,
+	type LokasiPresensi,
+	type RiwayatPresensi
+} from '#lib/features/student/presensi/types.ts';
+import {
+	DURASI_MINIMAL_MENIT,
+	durasiMenit,
+	jamWita,
+	statusJendelaPresensi,
+	statusJendelaPulang,
+	tanggalLabelWita,
+	tanggalWita
+} from '#lib/features/student/presensi/utils/waktu.ts';
 
-const STORAGE_KEY = 'pkl:presensi:siswa:v1';
+const STORAGE_KEY = 'pkl:presensi:siswa:v2';
 
 function buatDataContoh(): RiwayatPresensi[] {
 	const sekarang = Date.now();
 	const kemarin = new Date(sekarang - 24 * 60 * 60 * 1000);
 	const duaHariLalu = new Date(sekarang - 2 * 24 * 60 * 60 * 1000);
+	const tigaHariLalu = new Date(sekarang - 3 * 24 * 60 * 60 * 1000);
+	const empatHariLalu = new Date(sekarang - 4 * 24 * 60 * 60 * 1000);
 
 	return [
 		{
 			id: 'contoh-hadir',
 			tanggal: tanggalWita(kemarin),
 			tanggalLabel: tanggalLabelWita(kemarin),
-			jam: '07.20.10',
 			status: StatusPresensi.Hadir,
-			lokasi: { latitude: -5.184414, longitude: 119.437608, accuracy: 12 }
+			jamMasuk: '07.20.10',
+			jamPulang: '14.35.00',
+			lokasiMasuk: { latitude: -5.184414, longitude: 119.437608, accuracy: 12 },
+			lokasiPulang: { latitude: -5.184414, longitude: 119.437608, accuracy: 10 }
+		},
+		{
+			id: 'contoh-alpa-durasi',
+			tanggal: tanggalWita(duaHariLalu),
+			tanggalLabel: tanggalLabelWita(duaHariLalu),
+			status: StatusPresensi.Alpa,
+			jamMasuk: '13.30.00',
+			jamPulang: '14.30.00',
+			lokasiMasuk: { latitude: -5.184414, longitude: 119.437608, accuracy: 14 },
+			lokasiPulang: { latitude: -5.184414, longitude: 119.437608, accuracy: 11 }
 		},
 		{
 			id: 'contoh-sakit',
-			tanggal: tanggalWita(duaHariLalu),
-			tanggalLabel: tanggalLabelWita(duaHariLalu),
-			jam: '08.05.00',
+			tanggal: tanggalWita(tigaHariLalu),
+			tanggalLabel: tanggalLabelWita(tigaHariLalu),
 			status: StatusPresensi.Sakit,
+			jamPengajuan: '08.05.00',
 			bukti: { nama: 'surat-dokter.pdf', tipe: 'application/pdf', ukuran: 245000 }
+		},
+		{
+			id: 'contoh-izin',
+			tanggal: tanggalWita(empatHariLalu),
+			tanggalLabel: tanggalLabelWita(empatHariLalu),
+			status: StatusPresensi.Izin,
+			jamPengajuan: '07.45.00',
+			bukti: { nama: 'surat-izin.jpg', tipe: 'image/jpeg', ukuran: 180000 }
 		}
 	];
 }
@@ -38,6 +73,34 @@ export const presensiState = $state<{ riwayat: RiwayatPresensi[]; siap: boolean 
 
 const statusValid = new Set<string>(Object.values(StatusPresensi));
 
+function jamValid(nilai: unknown): boolean {
+	return nilai === undefined || typeof nilai === 'string';
+}
+
+function lokasiValid(nilai: unknown): boolean {
+	if (nilai === undefined) return true;
+	if (typeof nilai !== 'object' || nilai === null) return false;
+
+	const lokasi = nilai as Partial<LokasiPresensi>;
+	return (
+		typeof lokasi.latitude === 'number' &&
+		typeof lokasi.longitude === 'number' &&
+		typeof lokasi.accuracy === 'number'
+	);
+}
+
+function buktiValid(nilai: unknown): boolean {
+	if (nilai === undefined) return true;
+	if (typeof nilai !== 'object' || nilai === null) return false;
+
+	const bukti = nilai as Partial<BuktiPresensi>;
+	return (
+		typeof bukti.nama === 'string' &&
+		typeof bukti.tipe === 'string' &&
+		typeof bukti.ukuran === 'number'
+	);
+}
+
 function normalisasiRiwayat(nilai: unknown): RiwayatPresensi[] {
 	if (!Array.isArray(nilai)) return [];
 
@@ -49,9 +112,14 @@ function normalisasiRiwayat(nilai: unknown): RiwayatPresensi[] {
 			typeof kandidat.id === 'string' &&
 			typeof kandidat.tanggal === 'string' &&
 			typeof kandidat.tanggalLabel === 'string' &&
-			typeof kandidat.jam === 'string' &&
 			typeof kandidat.status === 'string' &&
-			statusValid.has(kandidat.status)
+			statusValid.has(kandidat.status) &&
+			jamValid(kandidat.jamMasuk) &&
+			jamValid(kandidat.jamPulang) &&
+			jamValid(kandidat.jamPengajuan) &&
+			lokasiValid(kandidat.lokasiMasuk) &&
+			lokasiValid(kandidat.lokasiPulang) &&
+			buktiValid(kandidat.bukti)
 		);
 	});
 }
@@ -92,28 +160,100 @@ export function muatPresensi(): void {
 	presensiState.siap = true;
 }
 
-export function catatPresensi(entri: Omit<RiwayatPresensi, 'id'>): void {
-	if (!browser) return;
+function cariBaris(kunci: string): RiwayatPresensi | undefined {
+	return presensiState.riwayat.find((baris) => baris.tanggal === kunci);
+}
 
-	const baru: RiwayatPresensi = { ...entri, id: buatId() };
+function gantiBaris(entri: RiwayatPresensi): void {
 	presensiState.riwayat = [
-		baru,
+		entri,
 		...presensiState.riwayat.filter((baris) => baris.tanggal !== entri.tanggal)
 	];
 	simpan();
 }
 
-export function tandaiAlpaHariIni(date: Date = new Date()): void {
+export function catatPresensiMasuk(entri: {
+	tanggal: string;
+	tanggalLabel: string;
+	jam: string;
+	lokasi: LokasiPresensi;
+}): void {
+	if (!browser) return;
+
+	gantiBaris({
+		id: buatId(),
+		tanggal: entri.tanggal,
+		tanggalLabel: entri.tanggalLabel,
+		status: StatusPresensi.PresensiMasuk,
+		jamMasuk: entri.jam,
+		lokasiMasuk: entri.lokasi
+	});
+}
+
+export function catatPresensiPulang(
+	entri: { jam: string; lokasi: LokasiPresensi },
+	date: Date = new Date()
+): void {
+	if (!browser) return;
+	if (statusJendelaPulang(date) !== 'dibuka') return;
+
+	const baris = cariBaris(tanggalWita(date));
+	if (!baris || baris.status !== StatusPresensi.PresensiMasuk) return;
+
+	gantiBaris({
+		...baris,
+		status: StatusPresensi.PresensiPulang,
+		jamPulang: entri.jam,
+		lokasiPulang: entri.lokasi
+	});
+}
+
+export function catatIzinSakit(
+	status: StatusPresensi.Izin | StatusPresensi.Sakit,
+	bukti: BuktiPresensi,
+	date: Date = new Date()
+): void {
+	if (!browser) return;
+
+	gantiBaris({
+		id: buatId(),
+		tanggal: tanggalWita(date),
+		tanggalLabel: tanggalLabelWita(date),
+		status,
+		jamPengajuan: jamWita(date),
+		bukti
+	});
+}
+
+export function finalisasiPresensiHariIni(date: Date = new Date()): void {
 	if (!browser || !presensiState.siap) return;
 	if (statusJendelaPresensi(date) !== 'ditutup') return;
 
 	const kunci = tanggalWita(date);
-	if (presensiState.riwayat.some((baris) => baris.tanggal === kunci)) return;
+	const baris = cariBaris(kunci);
 
-	catatPresensi({
-		tanggal: kunci,
-		tanggalLabel: tanggalLabelWita(date),
-		jam: '15.00.00',
-		status: StatusPresensi.Alpa
-	});
+	if (!baris) {
+		gantiBaris({
+			id: buatId(),
+			tanggal: kunci,
+			tanggalLabel: tanggalLabelWita(date),
+			status: StatusPresensi.Alpa
+		});
+		return;
+	}
+
+	if (
+		baris.status !== StatusPresensi.PresensiMasuk &&
+		baris.status !== StatusPresensi.PresensiPulang
+	) {
+		return;
+	}
+
+	const durasi = durasiMenit(baris.jamMasuk, baris.jamPulang);
+	const status =
+		durasi !== null && durasi >= DURASI_MINIMAL_MENIT
+			? StatusPresensi.Hadir
+			: StatusPresensi.Alpa;
+
+	gantiBaris({ ...baris, status });
 }

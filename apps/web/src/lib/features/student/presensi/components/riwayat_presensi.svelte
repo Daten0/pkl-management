@@ -3,6 +3,8 @@
 	import { presensiState } from '#lib/features/student/presensi/stores/presensi.svelte.ts';
 	import { StatusPresensi, type RiwayatPresensi } from '#lib/features/student/presensi/types.ts';
 	import { formatLokasi } from '#lib/features/student/presensi/utils/geolocation.ts';
+	import { statusEfektif } from '#lib/features/student/presensi/utils/status.ts';
+	import { JAM_BUKA_PULANG, durasiMenit, formatDurasi } from '#lib/features/student/presensi/utils/waktu.ts';
 
 	const BARIS_PER_HALAMAN = 5;
 	const MAKS_TOMBOL_HALAMAN = 5;
@@ -41,23 +43,48 @@
 </script>
 
 {#snippet barisRiwayat(row: RiwayatPresensi)}
+	{@const status = statusEfektif(row)}
+	{@const durasi = durasiMenit(row.jamMasuk, row.jamPulang)}
+	{@const durasiTeks = durasi !== null && durasi >= 0 ? formatDurasi(durasi) : null}
 	<tr class="transition-colors hover:bg-orange-50/50">
 		<td class="whitespace-nowrap px-6 py-4 font-medium text-[#6f4e37]">
 			{row.tanggalLabel}
 		</td>
-		<td class="px-6 py-4 font-mono">{row.jam}</td>
+		<td class="whitespace-nowrap px-6 py-4 font-mono">{row.jamMasuk ?? '–'}</td>
+		<td class="whitespace-nowrap px-6 py-4 font-mono">{row.jamPulang ?? '–'}</td>
 		<td class="px-6 py-4">
-			<StatusBadge status={row.status} />
-			{#if row.status === StatusPresensi.Hadir && row.lokasi}
+			<StatusBadge {status} />
+			{#if status === StatusPresensi.Hadir}
 				<span class="mt-1 block text-xs text-[#6f4e37]/60">
-					{formatLokasi(row.lokasi)}
+					Masuk {row.jamMasuk} · Pulang {row.jamPulang}{#if durasiTeks} · {durasiTeks}{/if}
+				</span>
+				{#if row.lokasiMasuk}
+					<span class="mt-0.5 block text-xs text-[#6f4e37]/60">
+						{formatLokasi(row.lokasiMasuk)}
+					</span>
+				{/if}
+			{:else if status === StatusPresensi.PresensiMasuk}
+				<span class="mt-1 block text-xs text-[#6f4e37]/60">
+					Langkah 1 dari 2. Presensi pulang dibuka pukul {JAM_BUKA_PULANG}.
+				</span>
+			{:else if status === StatusPresensi.PresensiPulang}
+				<span class="mt-1 block text-xs text-[#6f4e37]/60">
+					Langkah 2 dari 2. Status akhir ditetapkan pukul 15.00.
+				</span>
+			{:else if status === StatusPresensi.Alpa}
+				<span class="mt-1 block text-xs text-[#6f4e37]/60">
+					{#if row.jamMasuk && row.jamPulang}
+						Durasi {durasiTeks ?? 'kurang dari 2 jam'}.
+					{:else if row.jamMasuk}
+						Tidak ada presensi pulang.
+					{:else}
+						Tidak ada presensi.
+					{/if}
 				</span>
 			{:else if row.bukti}
 				<span class="mt-1 block max-w-[220px] truncate text-xs text-[#6f4e37]/60" title={row.bukti.nama}>
-					{row.bukti.nama}
+					{row.bukti.nama}{#if row.jamPengajuan} · {row.jamPengajuan}{/if}
 				</span>
-			{:else if row.status === StatusPresensi.Alpa}
-				<span class="mt-1 block text-xs text-[#6f4e37]/60">Tidak ada presensi</span>
 			{/if}
 		</td>
 	</tr>
@@ -79,18 +106,19 @@
 	</div>
 
 	<div class="overflow-x-auto rounded-lg border border-[#e6d9cc] print:hidden">
-		<table class="w-full text-left text-sm text-[#6f4e37]">
+		<table class="w-full min-w-[640px] text-left text-sm text-[#6f4e37]">
 			<thead class="bg-[#f4ebe1] text-xs uppercase text-[#6f4e37]">
 				<tr>
 					<th scope="col" class="px-6 py-3">Tanggal</th>
-					<th scope="col" class="px-6 py-3">Jam (WITA)</th>
+					<th scope="col" class="px-6 py-3">Jam Masuk</th>
+					<th scope="col" class="px-6 py-3">Jam Pulang</th>
 					<th scope="col" class="px-6 py-3">Status Kehadiran</th>
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-[#e6d9cc]">
 				{#if totalBaris === 0}
 					<tr>
-						<td colspan="3" class="bg-slate-50/50 px-6 py-6 text-center text-sm italic text-[#6f4e37]/50">
+						<td colspan="4" class="bg-slate-50/50 px-6 py-6 text-center text-sm italic text-[#6f4e37]/50">
 							Belum ada riwayat presensi.
 						</td>
 					</tr>
@@ -174,7 +202,8 @@
 			<thead class="bg-[#f4ebe1] text-xs uppercase text-[#6f4e37]">
 				<tr>
 					<th scope="col" class="px-6 py-3">Tanggal</th>
-					<th scope="col" class="px-6 py-3">Jam (WITA)</th>
+					<th scope="col" class="px-6 py-3">Jam Masuk</th>
+					<th scope="col" class="px-6 py-3">Jam Pulang</th>
 					<th scope="col" class="px-6 py-3">Status Kehadiran</th>
 				</tr>
 			</thead>

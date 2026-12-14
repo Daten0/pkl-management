@@ -1,4 +1,6 @@
 export enum StatusPresensi {
+	PresensiMasuk = 'Presensi Masuk',
+	PresensiPulang = 'Presensi Pulang',
 	Hadir = 'Hadir',
 	Izin = 'Izin',
 	Sakit = 'Sakit',
@@ -21,8 +23,11 @@ export type RiwayatPresensi = {
 	id: string;
 	tanggal: string;
 	tanggalLabel: string;
-	jam: string;
 	status: StatusPresensi;
-	lokasi?: LokasiPresensi;
+	jamMasuk?: string;
+	jamPulang?: string;
+	lokasiMasuk?: LokasiPresensi;
+	lokasiPulang?: LokasiPresensi;
+	jamPengajuan?: string;
 	bukti?: BuktiPresensi;
 };

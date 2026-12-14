@@ -6,10 +6,12 @@ export { default as RiwayatPresensiBox } from './components/riwayat_presensi.sve
 export { default as StatusBadge } from './components/status_badge.svelte';
 
 export {
-	catatPresensi,
+	catatIzinSakit,
+	catatPresensiMasuk,
+	catatPresensiPulang,
+	finalisasiPresensiHariIni,
 	muatPresensi,
-	presensiState,
-	tandaiAlpaHariIni
+	presensiState
 } from './stores/presensi.svelte.ts';
 
 export { StatusPresensi } from './types.ts';
