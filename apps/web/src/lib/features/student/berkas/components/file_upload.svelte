@@ -86,7 +86,7 @@
 	}
 </script>
 
-<div class="mb-6 rounded-xl border border-[#e6d9cc] bg-white p-4 shadow-sm sm:p-6">
+<div class="rounded-xl border border-[#e6d9cc] bg-white p-4 shadow-sm sm:p-6">
 	<h2 class="mb-4 text-base font-bold text-[#6f4e37] sm:text-lg">{label}</h2>
 
 	{#if !file}
@@ -131,7 +131,7 @@
 		{/if}
 	{:else}
 		<div class="rounded-lg border border-[#e6d9cc] bg-[#f4ebe1]/30 p-3 sm:p-4">
-			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+			<div class="flex flex-col gap-3">
 				<div class="flex min-w-0 items-center gap-3">
 					<svg class="h-8 w-8 shrink-0 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
 						<path
