@@ -40,12 +40,8 @@
 		}
 	}
 
-	let mentorName = $state(groupData.mentor.nama);
-	let mentorPhone = $state(groupData.mentor.phone);
-
-	function handleSaveMentor() {
-		groupData.mentor = { nama: mentorName, phone: mentorPhone };
-		alert("Informasi mentor berhasil disimpan!");
+	function handleSaveMentor(field: 'nama' | 'phone', value: string) {
+		groupData.mentor[field] = value;
 	}
 
 	async function handleEditGroup() {
@@ -101,7 +97,7 @@
 	</div>
 
 	<!-- Informasi Mentor PKL -->
-	<MentorInfo bind:mentorName bind:mentorPhone onSave={handleSaveMentor} />
+	<MentorInfo mentor={groupData.mentor} onSave={handleSaveMentor} />
 
 	<!-- Action Footer Parent Box -->
 	<div class="flex justify-end pt-4 border-t border-[#e6d9cc] mt-2">
