@@ -20,7 +20,7 @@
 
 	const menus = [
 		{ name: 'Dashboard', icon: '📊', href: '/admin/dashboard' },
-		{ name: 'Data Mitra DUDI', icon: '🏢', href: '#' },
+		{ name: 'Data Mitra DUDI', icon: '🏢', href: '/admin/mitra-lokasi' },
 		{ name: 'Program Keahlian', icon: '🎓', href: '#' },
 		{
 			name: 'Data Akun',
