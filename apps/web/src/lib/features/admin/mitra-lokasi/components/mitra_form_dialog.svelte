@@ -114,7 +114,7 @@
 						autocomplete="off"
 						aria-invalid={errors.nama ? 'true' : undefined}
 						aria-describedby={errors.nama ? 'mitra-nama-error' : undefined}
-						class="h-11 w-full rounded-lg border bg-white px-3 text-sm text-[#6f4e37] placeholder:text-[#6f4e37]/50 focus:outline-none focus:ring-2 {errors.nama
+						class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] placeholder:text-[#6f4e37]/50 sm:text-sm focus:outline-none focus:ring-2 {errors.nama
 							? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 							: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 					/>
@@ -137,7 +137,7 @@
 						placeholder="Alamat lengkap lokasi mitra"
 						aria-invalid={errors.alamat ? 'true' : undefined}
 						aria-describedby={errors.alamat ? 'mitra-alamat-error' : undefined}
-						class="min-h-[88px] w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#6f4e37] placeholder:text-[#6f4e37]/50 focus:outline-none focus:ring-2 {errors.alamat
+						class="min-h-[88px] w-full rounded-lg border bg-white px-3 py-2 text-base text-[#6f4e37] placeholder:text-[#6f4e37]/50 sm:text-sm focus:outline-none focus:ring-2 {errors.alamat
 							? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 							: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 					></textarea>
@@ -159,7 +159,7 @@
 							updateField('programKeahlian', event.currentTarget.value as MitraFormValues['programKeahlian'])}
 						aria-invalid={errors.programKeahlian ? 'true' : undefined}
 						aria-describedby={errors.programKeahlian ? 'mitra-program-error' : undefined}
-						class="h-11 w-full rounded-lg border bg-white px-3 text-sm text-[#6f4e37] focus:outline-none focus:ring-2 {errors.programKeahlian
+						class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] focus:outline-none sm:text-sm focus:ring-2 {errors.programKeahlian
 							? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 							: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 					>
@@ -190,7 +190,7 @@
 							placeholder="-5.138800"
 							aria-invalid={errors.latitude ? 'true' : undefined}
 							aria-describedby={errors.latitude ? 'mitra-latitude-error' : undefined}
-							class="h-11 w-full rounded-lg border bg-white px-3 text-sm text-[#6f4e37] placeholder:text-[#6f4e37]/50 focus:outline-none focus:ring-2 {errors.latitude
+							class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] placeholder:text-[#6f4e37]/50 sm:text-sm focus:outline-none focus:ring-2 {errors.latitude
 								? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 								: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 						/>
@@ -215,7 +215,7 @@
 							placeholder="119.423400"
 							aria-invalid={errors.longitude ? 'true' : undefined}
 							aria-describedby={errors.longitude ? 'mitra-longitude-error' : undefined}
-							class="h-11 w-full rounded-lg border bg-white px-3 text-sm text-[#6f4e37] placeholder:text-[#6f4e37]/50 focus:outline-none focus:ring-2 {errors.longitude
+							class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] placeholder:text-[#6f4e37]/50 sm:text-sm focus:outline-none focus:ring-2 {errors.longitude
 								? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 								: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 						/>
@@ -242,7 +242,7 @@
 						placeholder="100"
 						aria-invalid={errors.radiusMeter ? 'true' : undefined}
 						aria-describedby={errors.radiusMeter ? 'mitra-radius-error' : undefined}
-						class="h-11 w-full rounded-lg border bg-white px-3 text-sm text-[#6f4e37] placeholder:text-[#6f4e37]/50 focus:outline-none focus:ring-2 {errors.radiusMeter
+						class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] placeholder:text-[#6f4e37]/50 sm:text-sm focus:outline-none focus:ring-2 {errors.radiusMeter
 							? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
 							: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
 					/>
