@@ -21,28 +21,28 @@
 	const menus = [
 		{ name: 'Dashboard', icon: '📊', href: '/admin/dashboard' },
 		{ name: 'Data Mitra DUDI', icon: '🏢', href: '/admin/mitra-lokasi' },
-		{ name: 'Program Keahlian', icon: '🎓', href: '#' },
+		{ name: 'Program Keahlian', icon: '🎓', href: '/admin/program-keahlian' },
 		{
 			name: 'Data Akun',
 			icon: '👥',
 			children: [
-				{ name: 'Akun Siswa', href: '#' },
-				{ name: 'Akun Guru', href: '#' },
-				{ name: 'Akun Admin', href: '#' }
+				{ name: 'Akun Siswa', href: '/admin/akun-siswa' },
+				{ name: 'Akun Guru', href: '/admin/akun-guru' },
+				{ name: 'Akun Admin', href: '/admin/akun-admin' }
 			]
 		},
 		{
 			name: 'Pengaturan Surat',
 			icon: '✉️',
 			children: [
-				{ name: 'Surat Pengantar PKL Siswa', href: '#' },
-				{ name: 'Surat Pembimbing PKL', href: '#' },
-				{ name: 'MoU Perusahaan', href: '#' },
-				{ name: 'Surat Pengadaan PKL', href: '#' }
+				{ name: 'Surat Pengantar PKL Siswa', href: '/admin/surat-pkl-siswa' },
+				{ name: 'Surat Pembimbing PKL', href: '/admin/surat-pembimbing-pkl' },
+				{ name: 'MoU Perusahaan', href: '/admin/mou-perusahaan' },
+				// { name: 'Surat Pengadaan PKL', href: '/admin/surat-pengadaan-pkl' }
 			]
 		},
-		{ name: 'Manajemen Grup PKL', icon: '⚙️', href: '#' },
-		{ name: 'Profil Admin', icon: '👨‍💼', href: '#' }
+		{ name: 'Manajemen Grup PKL', icon: '⚙️', href: '/admin/grup-pkl' },
+		{ name: 'Profil Admin', icon: '👨‍💼', href: '/admin/profil' }
 	];
 
 	function handleKeydown(event: KeyboardEvent) {
