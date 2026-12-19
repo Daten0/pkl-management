@@ -12,6 +12,7 @@ import type {
 	MitraLokasi,
 	MitraLokasiInput
 } from '../types.ts';
+import { validasiRentangKontrak } from './kontrak.ts';
 
 export function filterMitra(
 	mitraList: readonly MitraLokasi[],
@@ -45,7 +46,9 @@ export function createMitraFormValues(mitra?: MitraLokasi | null): MitraFormValu
 			programKeahlian: '',
 			latitude: '',
 			longitude: '',
-			radiusMeter: ''
+			radiusMeter: '',
+			kontrakMulai: '',
+			kontrakBerakhir: ''
 		};
 	}
 
@@ -55,7 +58,9 @@ export function createMitraFormValues(mitra?: MitraLokasi | null): MitraFormValu
 		programKeahlian: mitra.programKeahlian,
 		latitude: String(mitra.koordinat.latitude),
 		longitude: String(mitra.koordinat.longitude),
-		radiusMeter: String(mitra.radiusMeter)
+		radiusMeter: String(mitra.radiusMeter),
+		kontrakMulai: mitra.kontrak.mulai,
+		kontrakBerakhir: mitra.kontrak.berakhir
 	};
 }
 
@@ -113,12 +118,17 @@ export function parseMitraForm(values: MitraFormValues): MitraFormResult {
 		errors.radiusMeter = 'Jarak radius minimal 1 meter.';
 	}
 
+	const kontrak = validasiRentangKontrak(values.kontrakMulai, values.kontrakBerakhir);
+	if (kontrak.errors.kontrakMulai) errors.kontrakMulai = kontrak.errors.kontrakMulai;
+	if (kontrak.errors.kontrakBerakhir) errors.kontrakBerakhir = kontrak.errors.kontrakBerakhir;
+
 	if (
 		Object.keys(errors).length > 0 ||
 		!programValid ||
 		latitude === null ||
 		longitude === null ||
-		radius === null
+		radius === null ||
+		!kontrak.data
 	) {
 		return { data: null, errors };
 	}
@@ -129,7 +139,8 @@ export function parseMitraForm(values: MitraFormValues): MitraFormResult {
 		alamat,
 		programKeahlian: programValue,
 		koordinat,
-		radiusMeter: radius
+		radiusMeter: radius,
+		kontrak: kontrak.data
 	};
 
 	return { data, errors };

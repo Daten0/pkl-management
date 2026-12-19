@@ -13,16 +13,26 @@
 	const closeMobile = () => closeMobileSidebar('admin');
 </script>
 
-<div class="flex h-dvh w-full overflow-hidden bg-[#f4ebe1] font-sans">
-	<Sidebar isOpen={sidebarState.admin} mobileOpen={mobileSidebarState.admin} onClose={closeMobile} />
+<div
+	class="flex h-dvh w-full overflow-hidden bg-[#f4ebe1] font-sans print:block print:h-auto print:overflow-visible print:bg-white"
+>
+	<div class="contents print:hidden">
+		<Sidebar isOpen={sidebarState.admin} mobileOpen={mobileSidebarState.admin} onClose={closeMobile} />
+	</div>
 
-	<div class="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-		<Header onToggle={toggle} />
+	<div
+		class="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden print:block print:h-auto print:overflow-visible"
+	>
+		<div class="contents print:hidden">
+			<Header onToggle={toggle} />
+		</div>
 
-		<main class="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">
+		<main class="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 print:overflow-visible print:p-0">
 			{@render children()}
 		</main>
 
-		<Footer />
+		<div class="contents print:hidden">
+			<Footer />
+		</div>
 	</div>
 </div>

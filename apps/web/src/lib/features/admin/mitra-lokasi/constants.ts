@@ -15,6 +15,12 @@ export const SEMUA_PROGRAM = 'Semua' as const;
 export const PAGE_SIZE = 5;
 export const MAX_PAGE_BUTTONS = 5;
 
+export const SEKOLAH_MOU = {
+	nama: 'SMK Negeri 6 Makassar',
+	alamat: 'Jl. Pendidikan No. 6, Makassar, Sulawesi Selatan',
+	penyelenggara: 'Sistem Informasi Manajemen PKL'
+} as const;
+
 export const INITIAL_MITRA: readonly MitraLokasi[] = [
 	{
 		id: 'mitra-001',
@@ -22,7 +28,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Prof. Dr. Abdurrahman Basalamah No. 24, Makassar',
 		programKeahlian: 'Teknik Komputer dan Jaringan',
 		koordinat: { latitude: -5.1388, longitude: 119.4234 },
-		radiusMeter: 150
+		radiusMeter: 150,
+		kontrak: { mulai: '2026-07-01', berakhir: '2028-06-30' }
 	},
 	{
 		id: 'mitra-002',
@@ -30,7 +37,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Perintis Kemerdekaan KM 10, Makassar',
 		programKeahlian: 'Teknik Komputer dan Jaringan',
 		koordinat: { latitude: -5.1167, longitude: 119.4877 },
-		radiusMeter: 200
+		radiusMeter: 200,
+		kontrak: { mulai: '2025-01-01', berakhir: '2025-12-31' }
 	},
 	{
 		id: 'mitra-003',
@@ -38,7 +46,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Urip Sumoharjo No. 12, Makassar',
 		programKeahlian: 'Rekayasa Perangkat Lunak',
 		koordinat: { latitude: -5.135, longitude: 119.44 },
-		radiusMeter: 120
+		radiusMeter: 120,
+		kontrak: { mulai: '2026-09-01', berakhir: '2028-08-31' }
 	},
 	{
 		id: 'mitra-004',
@@ -46,7 +55,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Haji Alauddin No. 88, Makassar',
 		programKeahlian: 'Desain Komunikasi Visual',
 		koordinat: { latitude: -5.158, longitude: 119.432 },
-		radiusMeter: 100
+		radiusMeter: 100,
+		kontrak: { mulai: '2024-07-01', berakhir: '2025-06-30' }
 	},
 	{
 		id: 'mitra-005',
@@ -54,7 +64,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Sultan Hasanuddin No. 7, Makassar',
 		programKeahlian: 'Akuntansi dan Keuangan Lembaga',
 		koordinat: { latitude: -5.1475, longitude: 119.4315 },
-		radiusMeter: 75
+		radiusMeter: 75,
+		kontrak: { mulai: '2026-01-01', berakhir: '2027-12-31' }
 	},
 	{
 		id: 'mitra-006',
@@ -62,7 +73,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Ahmad Yani No. 2, Makassar',
 		programKeahlian: 'Multimedia',
 		koordinat: { latitude: -5.125, longitude: 119.415 },
-		radiusMeter: 250
+		radiusMeter: 250,
+		kontrak: { mulai: '2025-06-01', berakhir: '2026-05-31' }
 	},
 	{
 		id: 'mitra-007',
@@ -70,7 +82,8 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Sulawesi No. 1, Makassar',
 		programKeahlian: 'Teknik Komputer dan Jaringan',
 		koordinat: { latitude: -5.133, longitude: 119.404 },
-		radiusMeter: 180
+		radiusMeter: 180,
+		kontrak: { mulai: '2026-08-15', berakhir: '2029-08-14' }
 	},
 	{
 		id: 'mitra-008',
@@ -78,6 +91,7 @@ export const INITIAL_MITRA: readonly MitraLokasi[] = [
 		alamat: 'Jl. Perintis Kemerdekaan KM 9, Makassar',
 		programKeahlian: 'Rekayasa Perangkat Lunak',
 		koordinat: { latitude: -5.1125, longitude: 119.4785 },
-		radiusMeter: 90
+		radiusMeter: 90,
+		kontrak: { mulai: '2026-11-01', berakhir: '2027-10-31' }
 	}
 ];

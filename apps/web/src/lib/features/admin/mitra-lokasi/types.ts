@@ -7,6 +7,13 @@ export type MitraKoordinat = {
 	longitude: number;
 };
 
+export type MitraKontrak = {
+	mulai: string;
+	berakhir: string;
+};
+
+export type StatusKontrak = 'Aktif' | 'Non-Aktif';
+
 export type MitraLokasi = {
 	id: string;
 	nama: string;
@@ -14,6 +21,7 @@ export type MitraLokasi = {
 	programKeahlian: ProgramKeahlian;
 	koordinat: MitraKoordinat;
 	radiusMeter: number;
+	kontrak: MitraKontrak;
 };
 
 export type MitraLokasiInput = {
@@ -22,6 +30,7 @@ export type MitraLokasiInput = {
 	programKeahlian: ProgramKeahlian;
 	koordinat: MitraKoordinat;
 	radiusMeter: number;
+	kontrak: MitraKontrak;
 };
 
 export type FilterProgram = 'Semua' | ProgramKeahlian;
@@ -33,6 +42,8 @@ export type MitraFormValues = {
 	latitude: string;
 	longitude: string;
 	radiusMeter: string;
+	kontrakMulai: string;
+	kontrakBerakhir: string;
 };
 
 export type MitraFormField = keyof MitraFormValues;
@@ -44,8 +55,21 @@ export type MitraFormResult = {
 	errors: MitraFormErrors;
 };
 
+export type MitraPerpanjangValues = {
+	kontrakMulai: string;
+	kontrakBerakhir: string;
+};
+
+export type MitraPerpanjangErrors = Partial<Record<keyof MitraPerpanjangValues, string>>;
+
+export type MitraPerpanjangResult = {
+	data: MitraKontrak | null;
+	errors: MitraPerpanjangErrors;
+};
+
 export type MitraDialogState =
 	| { type: 'tutup' }
 	| { type: 'tambah' }
 	| { type: 'edit'; mitra: MitraLokasi }
-	| { type: 'hapus'; mitra: MitraLokasi };
+	| { type: 'hapus'; mitra: MitraLokasi }
+	| { type: 'perpanjang'; mitra: MitraLokasi };

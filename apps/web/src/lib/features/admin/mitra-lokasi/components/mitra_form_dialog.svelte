@@ -252,6 +252,63 @@
 						</p>
 					{/if}
 				</div>
+
+				<fieldset class="rounded-lg border border-[#e6d9cc] p-3 sm:p-4">
+					<legend class="px-1 text-sm font-semibold text-[#6f4e37]">
+						Kontrak Kerja Sama (MoU)
+					</legend>
+					<p class="text-xs text-[#8c6b54]">
+						Status Aktif/Non-Aktif dihitung otomatis dari tanggal kontrak.
+					</p>
+
+					<div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<div>
+							<label for="mitra-kontrak-mulai" class="mb-1 block text-sm font-medium text-[#6f4e37]">
+								Tanggal Mulai Kontrak
+							</label>
+							<input
+								id="mitra-kontrak-mulai"
+								type="date"
+								value={formValues.kontrakMulai}
+								oninput={(event) => updateField('kontrakMulai', event.currentTarget.value)}
+								aria-invalid={errors.kontrakMulai ? 'true' : undefined}
+								aria-describedby={errors.kontrakMulai ? 'mitra-kontrak-mulai-error' : undefined}
+								class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] sm:text-sm focus:outline-none focus:ring-2 {errors.kontrakMulai
+									? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+									: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
+							/>
+							{#if errors.kontrakMulai}
+								<p id="mitra-kontrak-mulai-error" class="mt-1 text-xs text-red-600" role="alert">
+									{errors.kontrakMulai}
+								</p>
+							{/if}
+						</div>
+
+						<div>
+							<label for="mitra-kontrak-berakhir" class="mb-1 block text-sm font-medium text-[#6f4e37]">
+								Tanggal Berakhir Kontrak
+							</label>
+							<input
+								id="mitra-kontrak-berakhir"
+								type="date"
+								value={formValues.kontrakBerakhir}
+								oninput={(event) => updateField('kontrakBerakhir', event.currentTarget.value)}
+								aria-invalid={errors.kontrakBerakhir ? 'true' : undefined}
+								aria-describedby={errors.kontrakBerakhir
+									? 'mitra-kontrak-berakhir-error'
+									: undefined}
+								class="h-11 w-full rounded-lg border bg-white px-3 text-base text-[#6f4e37] sm:text-sm focus:outline-none focus:ring-2 {errors.kontrakBerakhir
+									? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+									: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500/30'}"
+							/>
+							{#if errors.kontrakBerakhir}
+								<p id="mitra-kontrak-berakhir-error" class="mt-1 text-xs text-red-600" role="alert">
+									{errors.kontrakBerakhir}
+								</p>
+							{/if}
+						</div>
+					</div>
+				</fieldset>
 			</div>
 
 			<div

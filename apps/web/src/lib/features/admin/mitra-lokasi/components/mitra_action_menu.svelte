@@ -8,6 +8,7 @@
 		onOpen,
 		onClose,
 		onEdit,
+		onPerpanjang,
 		onDelete
 	}: {
 		mitra: MitraLokasi;
@@ -15,6 +16,7 @@
 		onOpen: () => void;
 		onClose: () => void;
 		onEdit: () => void;
+		onPerpanjang: () => void;
 		onDelete: () => void;
 	} = $props();
 
@@ -36,8 +38,8 @@
 			if (!triggerEl) return;
 
 			const rect = triggerEl.getBoundingClientRect();
-			const menuWidth = menuEl?.offsetWidth ?? 160;
-			const menuHeight = menuEl?.offsetHeight ?? 96;
+			const menuWidth = menuEl?.offsetWidth ?? 224;
+			const menuHeight = menuEl?.offsetHeight ?? 148;
 			const gap = 4;
 			const margin = 8;
 
@@ -159,6 +161,11 @@
 		onEdit();
 	}
 
+	function selectPerpanjang() {
+		onClose();
+		onPerpanjang();
+	}
+
 	function selectDelete() {
 		onClose();
 		onDelete();
@@ -190,7 +197,7 @@
 		aria-label={`Aksi untuk ${mitra.nama}`}
 		style:top={`${position.top}px`}
 		style:left={`${position.left}px`}
-		class="fixed z-[60] w-40 rounded-lg border border-[#e6d9cc] bg-white p-1 shadow-lg"
+		class="fixed z-[60] w-56 rounded-lg border border-[#e6d9cc] bg-white p-1 shadow-lg"
 	>
 		<button
 			type="button"
@@ -208,6 +215,25 @@
 			</svg>
 			Edit
 		</button>
+
+		<button
+			type="button"
+			role="menuitem"
+			onclick={selectPerpanjang}
+			class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
+		>
+			<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+				/>
+			</svg>
+			Perpanjang Kontrak
+		</button>
+
+		<div class="my-1 h-px bg-[#e6d9cc]" role="separator"></div>
 
 		<button
 			type="button"
