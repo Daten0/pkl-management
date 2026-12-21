@@ -1,0 +1,251 @@
+<script lang="ts">
+	import { MAX_PAGE_BUTTONS, STATUS_BADGE_CLASS } from '../constants.ts';
+	import type { Admin } from '../types.ts';
+	import AkunAdminActionMenu from './akun_admin_action_menu.svelte';
+
+	let {
+		rows,
+		allRows,
+		hasAnyData,
+		totalItems,
+		halamanAktif,
+		totalPages,
+		awalBaris,
+		akhirBaris,
+		onPageChange,
+		onDelete,
+		onResetFilter
+	}: {
+		rows: Admin[];
+		allRows: Admin[];
+		hasAnyData: boolean;
+		totalItems: number;
+		halamanAktif: number;
+		totalPages: number;
+		awalBaris: number;
+		akhirBaris: number;
+		onPageChange: (page: number) => void;
+		onDelete: (admin: Admin) => void;
+		onResetFilter: () => void;
+	} = $props();
+
+	let openMenuKey = $state<string | null>(null);
+
+	let nomorHalaman = $derived.by(() => {
+		const jumlahTombol = Math.min(MAX_PAGE_BUTTONS, totalPages);
+		let mulai = Math.max(1, halamanAktif - Math.floor(jumlahTombol / 2));
+		mulai = Math.min(mulai, totalPages - jumlahTombol + 1);
+
+		return Array.from({ length: jumlahTombol }, (_, index) => mulai + index);
+	});
+
+	$effect(() => {
+		if (!openMenuKey) return;
+
+		const exists = rows.some(
+			(admin) => openMenuKey === `card:${admin.id}` || openMenuKey === `table:${admin.id}`
+		);
+		if (!exists) openMenuKey = null;
+	});
+
+	function handleOpenMenu(key: string) {
+		openMenuKey = key;
+	}
+
+	function handleCloseMenu(key: string) {
+		if (openMenuKey === key) openMenuKey = null;
+	}
+
+	function handlePageChange(page: number) {
+		openMenuKey = null;
+		onPageChange(page);
+	}
+
+	function handleDelete(admin: Admin) {
+		openMenuKey = null;
+		onDelete(admin);
+	}
+</script>
+
+{#snippet statusBadge(status: string)}
+	<span
+		class="inline-flex w-fit max-w-full items-center rounded-full px-2.5 py-1 text-xs font-medium {STATUS_BADGE_CLASS[status as keyof typeof STATUS_BADGE_CLASS]}"
+	>
+		{status}
+	</span>
+{/snippet}
+
+{#if rows.length === 0}
+	<div
+		class="rounded-lg border border-[#e6d9cc] bg-slate-50/50 px-4 py-8 text-center text-sm text-[#6f4e37]/70 print:hidden"
+	>
+		{#if hasAnyData}
+			<p>Tidak ada admin yang cocok dengan pencarian atau filter.</p>
+			<button
+				type="button"
+				onclick={onResetFilter}
+				class="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#e6d9cc] bg-white px-4 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:w-auto"
+			>
+				Reset Filter
+			</button>
+		{:else}
+			<p>Belum ada data admin.</p>
+		{/if}
+	</div>
+{:else}
+	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden print:hidden">
+		{#each rows as admin (admin.id)}
+			{@const menuKey = `card:${admin.id}`}
+			<article
+				aria-labelledby={`akun-admin-card-${admin.id}`}
+				class="flex min-w-0 flex-col rounded-lg border border-[#e6d9cc] bg-white p-4 shadow-sm"
+			>
+				<h3
+					id={`akun-admin-card-${admin.id}`}
+					class="min-w-0 break-words text-base font-semibold text-[#6f4e37]"
+				>
+					{admin.nama}
+				</h3>
+
+				<dl class="mt-4 grid grid-cols-1 gap-3 border-t border-[#e6d9cc] pt-3">
+					<div class="min-w-0">
+						<dt class="text-xs text-[#6f4e37]/70">Status</dt>
+						<dd class="mt-1.5">{@render statusBadge(admin.status)}</dd>
+					</div>
+				</dl>
+
+				<div class="mt-auto flex justify-end pt-4">
+					<AkunAdminActionMenu
+						{admin}
+						open={openMenuKey === menuKey}
+						onOpen={() => handleOpenMenu(menuKey)}
+						onClose={() => handleCloseMenu(menuKey)}
+						onDelete={() => handleDelete(admin)}
+					/>
+				</div>
+			</article>
+		{/each}
+	</div>
+
+	<div class="hidden overflow-x-auto rounded-lg border border-[#e6d9cc] lg:block print:hidden">
+		<table class="w-full min-w-[560px] text-left text-sm text-[#6f4e37]">
+			<caption class="sr-only">Daftar akun admin</caption>
+			<thead class="bg-[#f4ebe1] text-[#6f4e37]">
+				<tr>
+					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Nama</th>
+					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Status</th>
+					<th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">Aksi</th>
+				</tr>
+			</thead>
+			<tbody class="divide-y divide-[#e6d9cc] bg-white">
+				{#each rows as admin (admin.id)}
+					{@const menuKey = `table:${admin.id}`}
+					<tr class="transition-colors hover:bg-orange-50/50">
+						<td class="min-w-[200px] px-4 py-3 font-medium text-[#6f4e37]">{admin.nama}</td>
+						<td class="px-4 py-3">{@render statusBadge(admin.status)}</td>
+						<td class="px-4 py-3 text-center">
+							<AkunAdminActionMenu
+								{admin}
+								open={openMenuKey === menuKey}
+								onOpen={() => handleOpenMenu(menuKey)}
+								onClose={() => handleCloseMenu(menuKey)}
+								onDelete={() => handleDelete(admin)}
+							/>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+{/if}
+
+{#if totalItems > 0}
+	<div
+		class="mt-4 flex flex-col gap-3 print:hidden sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+	>
+		<p class="text-sm text-[#6f4e37]/70">
+			Menampilkan {awalBaris + 1}–{akhirBaris} dari {totalItems} admin · Halaman {halamanAktif} dari
+			{totalPages}
+		</p>
+
+		{#if totalPages > 1}
+			<nav
+				class="flex flex-wrap items-center justify-center gap-1.5 sm:justify-end"
+				aria-label="Navigasi halaman data admin"
+			>
+				<button
+					type="button"
+					onclick={() => handlePageChange(1)}
+					disabled={halamanAktif === 1}
+					aria-label="Ke halaman pertama"
+					class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-[#e6d9cc] bg-white px-2 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+				>
+					«
+				</button>
+				<button
+					type="button"
+					onclick={() => handlePageChange(halamanAktif - 1)}
+					disabled={halamanAktif === 1}
+					aria-label="Halaman sebelumnya"
+					class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-[#e6d9cc] bg-white px-2 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+				>
+					‹
+				</button>
+
+				{#each nomorHalaman as nomor (nomor)}
+					<button
+						type="button"
+						onclick={() => handlePageChange(nomor)}
+						aria-label={`Halaman ${nomor}`}
+						aria-current={nomor === halamanAktif ? 'page' : undefined}
+						class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 {nomor ===
+						halamanAktif
+							? 'border-orange-500 bg-orange-500 text-white'
+							: 'border-[#e6d9cc] bg-white text-[#6f4e37] hover:bg-[#f4ebe1]'}"
+					>
+						{nomor}
+					</button>
+				{/each}
+
+				<button
+					type="button"
+					onclick={() => handlePageChange(halamanAktif + 1)}
+					disabled={halamanAktif === totalPages}
+					aria-label="Halaman berikutnya"
+					class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-[#e6d9cc] bg-white px-2 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+				>
+					›
+				</button>
+				<button
+					type="button"
+					onclick={() => handlePageChange(totalPages)}
+					disabled={halamanAktif === totalPages}
+					aria-label="Ke halaman terakhir"
+					class="inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-[#e6d9cc] bg-white px-2 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+				>
+					»
+				</button>
+			</nav>
+		{/if}
+	</div>
+{/if}
+
+<div class="hidden print:block">
+	<table class="w-full text-left text-sm text-[#6f4e37]">
+		<caption class="sr-only">Daftar akun admin</caption>
+		<thead class="bg-[#f4ebe1] text-[#6f4e37]">
+			<tr>
+				<th scope="col" class="px-4 py-3 font-semibold">Nama</th>
+				<th scope="col" class="px-4 py-3 font-semibold">Status</th>
+			</tr>
+		</thead>
+		<tbody class="divide-y divide-[#e6d9cc]">
+			{#each allRows as admin (admin.id)}
+				<tr>
+					<td class="px-4 py-3 font-medium text-[#6f4e37]">{admin.nama}</td>
+					<td class="whitespace-nowrap px-4 py-3">{admin.status}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
