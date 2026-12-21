@@ -7,6 +7,13 @@ export type MitraKoordinat = {
 	longitude: number;
 };
 
+export type MitraBoundingBox = {
+	minLat: number;
+	maxLat: number;
+	minLng: number;
+	maxLng: number;
+};
+
 export type MitraKontrak = {
 	mulai: string;
 	berakhir: string;
@@ -20,7 +27,8 @@ export type MitraLokasi = {
 	alamat: string;
 	programKeahlian: ProgramKeahlian;
 	koordinat: MitraKoordinat;
-	radiusMeter: number;
+	radiusMinMeter: number;
+	radiusMaxMeter: number;
 	kontrak: MitraKontrak;
 };
 
@@ -29,7 +37,8 @@ export type MitraLokasiInput = {
 	alamat: string;
 	programKeahlian: ProgramKeahlian;
 	koordinat: MitraKoordinat;
-	radiusMeter: number;
+	radiusMinMeter: number;
+	radiusMaxMeter: number;
 	kontrak: MitraKontrak;
 };
 
@@ -39,11 +48,17 @@ export type MitraFormValues = {
 	nama: string;
 	alamat: string;
 	programKeahlian: ProgramKeahlian | '';
-	latitude: string;
-	longitude: string;
-	radiusMeter: string;
+	koordinat: MitraKoordinat | null;
+	radiusMinMeter: string;
+	radiusMaxMeter: string;
 	kontrakMulai: string;
 	kontrakBerakhir: string;
+};
+
+export type MitraLokasiSelection = {
+	koordinat: MitraKoordinat;
+	radiusMinMeter: string;
+	radiusMaxMeter: string;
 };
 
 export type MitraFormField = keyof MitraFormValues;

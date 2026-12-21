@@ -44,9 +44,9 @@ export function createMitraFormValues(mitra?: MitraLokasi | null): MitraFormValu
 			nama: '',
 			alamat: '',
 			programKeahlian: '',
-			latitude: '',
-			longitude: '',
-			radiusMeter: '',
+			koordinat: null,
+			radiusMinMeter: '',
+			radiusMaxMeter: '',
 			kontrakMulai: '',
 			kontrakBerakhir: ''
 		};
@@ -56,9 +56,9 @@ export function createMitraFormValues(mitra?: MitraLokasi | null): MitraFormValu
 		nama: mitra.nama,
 		alamat: mitra.alamat,
 		programKeahlian: mitra.programKeahlian,
-		latitude: String(mitra.koordinat.latitude),
-		longitude: String(mitra.koordinat.longitude),
-		radiusMeter: String(mitra.radiusMeter),
+		koordinat: { ...mitra.koordinat },
+		radiusMinMeter: String(mitra.radiusMinMeter),
+		radiusMaxMeter: String(mitra.radiusMaxMeter),
 		kontrakMulai: mitra.kontrak.mulai,
 		kontrakBerakhir: mitra.kontrak.berakhir
 	};
@@ -91,31 +91,39 @@ export function parseMitraForm(values: MitraFormValues): MitraFormResult {
 		errors.programKeahlian = 'Pilih program keahlian yang valid.';
 	}
 
-	const latitude = parseAngka(values.latitude);
-	if (values.latitude.trim() === '') {
-		errors.latitude = 'Latitude wajib diisi.';
-	} else if (latitude === null) {
-		errors.latitude = 'Latitude harus berupa angka.';
-	} else if (latitude < -90 || latitude > 90) {
-		errors.latitude = 'Latitude harus berada di antara -90 dan 90.';
+	const koordinat = values.koordinat;
+	const koordinatValid =
+		koordinat !== null &&
+		Number.isFinite(koordinat.latitude) &&
+		Number.isFinite(koordinat.longitude) &&
+		koordinat.latitude >= -90 &&
+		koordinat.latitude <= 90 &&
+		koordinat.longitude >= -180 &&
+		koordinat.longitude <= 180;
+	if (koordinat === null) {
+		errors.koordinat = 'Pilih lokasi di peta terlebih dahulu.';
+	} else if (!koordinatValid) {
+		errors.koordinat = 'Koordinat lokasi tidak valid.';
 	}
 
-	const longitude = parseAngka(values.longitude);
-	if (values.longitude.trim() === '') {
-		errors.longitude = 'Longitude wajib diisi.';
-	} else if (longitude === null) {
-		errors.longitude = 'Longitude harus berupa angka.';
-	} else if (longitude < -180 || longitude > 180) {
-		errors.longitude = 'Longitude harus berada di antara -180 dan 180.';
+	const radiusMin = parseAngka(values.radiusMinMeter);
+	if (values.radiusMinMeter.trim() === '') {
+		errors.radiusMinMeter = 'Radius minimum wajib diisi.';
+	} else if (radiusMin === null || !Number.isInteger(radiusMin)) {
+		errors.radiusMinMeter = 'Radius minimum harus berupa angka bulat.';
+	} else if (radiusMin < 1) {
+		errors.radiusMinMeter = 'Radius minimum minimal 1 meter.';
 	}
 
-	const radius = parseAngka(values.radiusMeter);
-	if (values.radiusMeter.trim() === '') {
-		errors.radiusMeter = 'Jarak radius wajib diisi.';
-	} else if (radius === null || !Number.isInteger(radius)) {
-		errors.radiusMeter = 'Jarak radius harus berupa angka bulat.';
-	} else if (radius < 1) {
-		errors.radiusMeter = 'Jarak radius minimal 1 meter.';
+	const radiusMax = parseAngka(values.radiusMaxMeter);
+	if (values.radiusMaxMeter.trim() === '') {
+		errors.radiusMaxMeter = 'Radius maksimum wajib diisi.';
+	} else if (radiusMax === null || !Number.isInteger(radiusMax)) {
+		errors.radiusMaxMeter = 'Radius maksimum harus berupa angka bulat.';
+	} else if (radiusMax < 1) {
+		errors.radiusMaxMeter = 'Radius maksimum minimal 1 meter.';
+	} else if (radiusMin !== null && Number.isInteger(radiusMin) && radiusMin >= 1 && radiusMax < radiusMin) {
+		errors.radiusMaxMeter = 'Radius maksimum harus lebih besar dari atau sama dengan radius minimum.';
 	}
 
 	const kontrak = validasiRentangKontrak(values.kontrakMulai, values.kontrakBerakhir);
@@ -125,21 +133,23 @@ export function parseMitraForm(values: MitraFormValues): MitraFormResult {
 	if (
 		Object.keys(errors).length > 0 ||
 		!programValid ||
-		latitude === null ||
-		longitude === null ||
-		radius === null ||
+		!koordinatValid ||
+		koordinat === null ||
+		radiusMin === null ||
+		radiusMax === null ||
 		!kontrak.data
 	) {
 		return { data: null, errors };
 	}
 
-	const koordinat: MitraKoordinat = { latitude, longitude };
+	const koordinatTersimpan: MitraKoordinat = { ...koordinat };
 	const data: MitraLokasiInput = {
 		nama,
 		alamat,
 		programKeahlian: programValue,
-		koordinat,
-		radiusMeter: radius,
+		koordinat: koordinatTersimpan,
+		radiusMinMeter: radiusMin,
+		radiusMaxMeter: radiusMax,
 		kontrak: kontrak.data
 	};
 
@@ -158,6 +168,6 @@ export function formatKoordinat(koordinat: MitraKoordinat): string {
 	return `${koordinat.latitude.toFixed(6)}, ${koordinat.longitude.toFixed(6)}`;
 }
 
-export function formatRadius(radiusMeter: number): string {
-	return `${radiusMeter} m`;
+export function formatRadius(radiusMinMeter: number, radiusMaxMeter: number): string {
+	return `Min ${radiusMinMeter} m · Maks ${radiusMaxMeter} m`;
 }

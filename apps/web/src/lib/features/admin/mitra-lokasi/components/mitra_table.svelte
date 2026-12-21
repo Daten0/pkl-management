@@ -178,7 +178,7 @@
 					</div>
 					<div class="min-w-0">
 						<dt class="text-xs text-[#6f4e37]/70">Jarak Radius</dt>
-						<dd class="mt-0.5 text-sm text-[#6f4e37]">{formatRadius(mitra.radiusMeter)}</dd>
+						<dd class="mt-0.5 text-sm text-[#6f4e37]">{formatRadius(mitra.radiusMinMeter, mitra.radiusMaxMeter)}</dd>
 					</div>
 					<div class="min-w-0">
 						<dt class="text-xs text-[#6f4e37]/70">Kontrak MoU</dt>
@@ -226,7 +226,7 @@
 						<td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
 							{formatKoordinat(mitra.koordinat)}
 						</td>
-						<td class="whitespace-nowrap px-4 py-3">{formatRadius(mitra.radiusMeter)}</td>
+						<td class="whitespace-nowrap px-4 py-3">{formatRadius(mitra.radiusMinMeter, mitra.radiusMaxMeter)}</td>
 						<td class="min-w-[180px] px-4 py-3">
 							{@render kontrakMoU(mitra, status)}
 						</td>
@@ -342,7 +342,7 @@
 					<td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
 						{formatKoordinat(mitra.koordinat)}
 					</td>
-					<td class="whitespace-nowrap px-4 py-3">{formatRadius(mitra.radiusMeter)}</td>
+					<td class="whitespace-nowrap px-4 py-3">{formatRadius(mitra.radiusMinMeter, mitra.radiusMaxMeter)}</td>
 					<td class="whitespace-nowrap px-4 py-3">{status}</td>
 				</tr>
 			{/each}

@@ -74,7 +74,7 @@
 				event.preventDefault();
 				event.stopPropagation();
 				onClose();
-				triggerEl?.focus();
+				triggerEl?.focus({ preventScroll: true });
 				return;
 			}
 
@@ -123,7 +123,7 @@
 			updatePosition();
 			const firstItem = menuEl?.querySelector<HTMLButtonElement>('[role="menuitem"]');
 			if (firstItem && !menuEl?.contains(document.activeElement)) {
-				firstItem.focus();
+				firstItem.focus({ preventScroll: true });
 			}
 		});
 
