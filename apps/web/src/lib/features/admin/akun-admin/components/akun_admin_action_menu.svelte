@@ -7,12 +7,14 @@
 		open,
 		onOpen,
 		onClose,
+		onDetail,
 		onDelete
 	}: {
 		admin: Admin;
 		open: boolean;
 		onOpen: () => void;
 		onClose: () => void;
+		onDetail: () => void;
 		onDelete: () => void;
 	} = $props();
 
@@ -155,6 +157,11 @@
 		onOpen();
 	}
 
+	function selectDetail() {
+		onClose();
+		onDetail();
+	}
+
 	function selectDelete() {
 		onClose();
 		onDelete();
@@ -191,9 +198,8 @@
 		<button
 			type="button"
 			role="menuitem"
-			disabled
-			aria-disabled="true"
-			class="flex min-h-11 w-full cursor-not-allowed items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm font-medium text-[#6f4e37]/50"
+			onclick={selectDetail}
+			class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-[#6f4e37] transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
 		>
 			<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
 				<path
@@ -209,10 +215,7 @@
 					d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
 				/>
 			</svg>
-			<span class="flex min-w-0 flex-col">
-				<span>Lihat Detail</span>
-				<span class="text-xs font-normal text-[#6f4e37]/60">Segera hadir</span>
-			</span>
+			Lihat Detail
 		</button>
 
 		<button

@@ -4,7 +4,13 @@ import {
 	PROGRAM_KEAHLIAN,
 	SEMUA_PROGRAM
 } from '../src/lib/features/admin/akun-guru/constants.ts';
-import { filterGuru } from '../src/lib/features/admin/akun-guru/utils/guru.ts';
+import type { ProgramKeahlian } from '../src/lib/features/admin/akun-guru/constants.ts';
+import {
+	filterGuru,
+	findGuruById,
+	isValidNip,
+	toggleProgramKeahlian
+} from '../src/lib/features/admin/akun-guru/utils/guru.ts';
 import type { Guru } from '../src/lib/features/admin/akun-guru/types.ts';
 
 function namaSaja(guruList: readonly Guru[]): string[] {
@@ -188,5 +194,99 @@ describe('data dummy guru', () => {
 			'Rina Marlina',
 			'Yusuf Maulana'
 		]);
+	});
+});
+
+describe('cari guru berdasarkan id', () => {
+	test('mengembalikan data guru yang sesuai untuk id yang dikenal', () => {
+		const guru = findGuruById(INITIAL_GURU, 'a7c2e9d4-3f1b-4b6c-8d2e-5f7a9c1b3d4e');
+
+		expect(guru?.nama).toBe('Dewi Kartika Sari');
+		expect(guru?.nip).toBe('198706232011012002');
+		expect(guru?.programKeahlian).toEqual([
+			'Rekayasa Perangkat Lunak',
+			'Teknik Komputer dan Jaringan'
+		]);
+	});
+
+	test('setiap guru pada daftar dapat ditemukan melalui id-nya', () => {
+		for (const guru of INITIAL_GURU) {
+			expect(findGuruById(INITIAL_GURU, guru.id)?.id).toBe(guru.id);
+		}
+	});
+
+	test('mengembalikan undefined untuk id yang tidak dikenal atau daftar kosong', () => {
+		expect(findGuruById(INITIAL_GURU, 'id-tidak-ada')).toBeUndefined();
+		expect(findGuruById([], 'a7c2e9d4-3f1b-4b6c-8d2e-5f7a9c1b3d4e')).toBeUndefined();
+	});
+});
+
+describe('validasi NIP', () => {
+	test('menerima NIP yang terdiri dari 18 digit angka', () => {
+		expect(isValidNip('198504122010011001')).toBe(true);
+		expect(isValidNip('199105192015011007')).toBe(true);
+	});
+
+	test('menolak NIP yang kosong, terlalu pendek, terlalu panjang, atau bukan angka', () => {
+		expect(isValidNip('')).toBe(false);
+		expect(isValidNip('19850412201001100')).toBe(false);
+		expect(isValidNip('1985041220100110011')).toBe(false);
+		expect(isValidNip('19850412201001100a')).toBe(false);
+		expect(isValidNip('1985-0412-2010-011-001')).toBe(false);
+		expect(isValidNip(' 198504122010011001 ')).toBe(false);
+	});
+
+	test('seluruh NIP pada data dummy lolos validasi', () => {
+		for (const guru of INITIAL_GURU) {
+			expect(isValidNip(guru.nip)).toBe(true);
+		}
+	});
+});
+
+describe('toggle program keahlian', () => {
+	test('menambah program yang belum diampu ke akhir daftar', () => {
+		const hasil = toggleProgramKeahlian(['Rekayasa Perangkat Lunak'], 'Multimedia');
+
+		expect(hasil).toEqual(['Rekayasa Perangkat Lunak', 'Multimedia']);
+	});
+
+	test('menghapus program yang sudah diampu', () => {
+		const hasil = toggleProgramKeahlian(
+			['Rekayasa Perangkat Lunak', 'Teknik Komputer dan Jaringan'],
+			'Rekayasa Perangkat Lunak'
+		);
+
+		expect(hasil).toEqual(['Teknik Komputer dan Jaringan']);
+	});
+
+	test('bisa menghasilkan daftar kosong agar ditolak oleh UI', () => {
+		expect(toggleProgramKeahlian(['Multimedia'], 'Multimedia')).toEqual([]);
+	});
+
+	test('tidak mengubah daftar sumber', () => {
+		const sumber: ProgramKeahlian[] = ['Rekayasa Perangkat Lunak', 'Multimedia'];
+
+		const hasilTambah = toggleProgramKeahlian(sumber, 'Akuntansi dan Keuangan Lembaga');
+		const hasilHapus = toggleProgramKeahlian(sumber, 'Multimedia');
+
+		expect(sumber).toEqual(['Rekayasa Perangkat Lunak', 'Multimedia']);
+		expect(hasilTambah).not.toBe(sumber);
+		expect(hasilHapus).not.toBe(sumber);
+		expect(hasilTambah).toEqual([
+			'Rekayasa Perangkat Lunak',
+			'Multimedia',
+			'Akuntansi dan Keuangan Lembaga'
+		]);
+		expect(hasilHapus).toEqual(['Rekayasa Perangkat Lunak']);
+	});
+
+	test('program dummy seluruhnya valid dan dapat dipakai dalam toggle', () => {
+		const semua: ProgramKeahlian[] = [];
+
+		for (const program of PROGRAM_KEAHLIAN) {
+			semua.push(...toggleProgramKeahlian([], program));
+		}
+
+		expect(semua).toEqual([...PROGRAM_KEAHLIAN]);
 	});
 });

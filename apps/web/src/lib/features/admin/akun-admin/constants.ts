@@ -9,6 +9,8 @@ export const SEMUA_STATUS = 'Semua' as const;
 export const PAGE_SIZE = 5;
 export const MAX_PAGE_BUTTONS = 5;
 
+export const PASSWORD_MIN_LENGTH = 8;
+
 export const STATUS_BADGE_CLASS: Record<StatusAdmin, string> = {
 	'Super Admin': 'bg-green-100 text-green-800',
 	Admin: 'bg-blue-100 text-blue-800'

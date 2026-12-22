@@ -20,3 +20,7 @@ export function filterAdmin(
 		return true;
 	});
 }
+
+export function findAdminById(adminList: readonly Admin[], id: string): Admin | undefined {
+	return adminList.find((admin) => admin.id === id);
+}

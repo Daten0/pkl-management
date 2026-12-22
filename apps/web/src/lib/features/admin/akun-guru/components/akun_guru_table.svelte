@@ -13,6 +13,7 @@
 		awalBaris,
 		akhirBaris,
 		onPageChange,
+		onDetail,
 		onDelete,
 		onResetFilter
 	}: {
@@ -25,6 +26,7 @@
 		awalBaris: number;
 		akhirBaris: number;
 		onPageChange: (page: number) => void;
+		onDetail: (guru: Guru) => void;
 		onDelete: (guru: Guru) => void;
 		onResetFilter: () => void;
 	} = $props();
@@ -59,6 +61,11 @@
 	function handlePageChange(page: number) {
 		openMenuKey = null;
 		onPageChange(page);
+	}
+
+	function handleDetail(guru: Guru) {
+		openMenuKey = null;
+		onDetail(guru);
 	}
 
 	function handleDelete(guru: Guru) {
@@ -132,6 +139,7 @@
 						open={openMenuKey === menuKey}
 						onOpen={() => handleOpenMenu(menuKey)}
 						onClose={() => handleCloseMenu(menuKey)}
+						onDetail={() => handleDetail(guru)}
 						onDelete={() => handleDelete(guru)}
 					/>
 				</div>
@@ -165,6 +173,7 @@
 								open={openMenuKey === menuKey}
 								onOpen={() => handleOpenMenu(menuKey)}
 								onClose={() => handleCloseMenu(menuKey)}
+								onDetail={() => handleDetail(guru)}
 								onDelete={() => handleDelete(guru)}
 							/>
 						</td>

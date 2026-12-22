@@ -15,6 +15,16 @@ export const SEMUA_PROGRAM = 'Semua' as const;
 export const PAGE_SIZE = 5;
 export const MAX_PAGE_BUTTONS = 5;
 
+export const FOTO_GURU_MIME_TYPES = ['image/jpeg', 'image/png'];
+export const FOTO_GURU_ACCEPT = FOTO_GURU_MIME_TYPES.join(',');
+export const FOTO_GURU_MAX_SIZE = 5 * 1024 * 1024;
+export const FOTO_GURU_ERROR_FORMAT = 'Foto harus berupa JPEG atau PNG.';
+export const FOTO_GURU_ERROR_SIZE = 'Ukuran foto maksimal 5 MB.';
+
+export const PASSWORD_MIN_LENGTH = 8;
+
+export const NIP_ERROR = 'NIP harus terdiri dari 18 digit angka.';
+
 export const INITIAL_GURU: readonly Guru[] = [
 	{
 		id: '6b1e4f2a-8c3d-4a7b-9e5f-1d2c3b4a5e6f',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { INITIAL_GURU, PAGE_SIZE, SEMUA_PROGRAM } from '../constants.ts';
 	import type { DialogState, FilterProgram, Guru } from '../types.ts';
 	import { filterGuru } from '../utils/guru.ts';
@@ -48,6 +49,10 @@
 		currentPage = Math.min(Math.max(page, 1), totalPages);
 	}
 
+	function handleDetail(guru: Guru) {
+		void goto(`/admin/akun-guru/${guru.id}`);
+	}
+
 	function handleOpenDelete(guru: Guru) {
 		dialog = { type: 'hapus', guru };
 	}
@@ -94,6 +99,7 @@
 			{awalBaris}
 			{akhirBaris}
 			onPageChange={handlePageChange}
+			onDetail={handleDetail}
 			onDelete={handleOpenDelete}
 			onResetFilter={handleResetFilter}
 		/>

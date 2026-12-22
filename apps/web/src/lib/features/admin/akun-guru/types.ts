@@ -5,7 +5,10 @@ export type Guru = {
 	nama: string;
 	nip: string;
 	programKeahlian: readonly [ProgramKeahlian, ...ProgramKeahlian[]];
+	fotoUrl?: string;
 };
+
+export type GuruField = 'nama' | 'nip';
 
 export type FilterProgram = 'Semua' | ProgramKeahlian;
 

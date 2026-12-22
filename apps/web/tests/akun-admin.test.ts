@@ -5,7 +5,7 @@ import {
 	STATUS_ADMIN,
 	STATUS_BADGE_CLASS
 } from '../src/lib/features/admin/akun-admin/constants.ts';
-import { filterAdmin } from '../src/lib/features/admin/akun-admin/utils/admin.ts';
+import { filterAdmin, findAdminById } from '../src/lib/features/admin/akun-admin/utils/admin.ts';
 import type { Admin } from '../src/lib/features/admin/akun-admin/types.ts';
 
 function namaSaja(adminList: readonly Admin[]): string[] {
@@ -128,5 +128,25 @@ describe('data dummy admin', () => {
 		for (const status of STATUS_ADMIN) {
 			expect(STATUS_BADGE_CLASS[status].length).toBeGreaterThan(0);
 		}
+	});
+});
+
+describe('cari admin berdasarkan id', () => {
+	test('mengembalikan data admin yang sesuai untuk id yang dikenal', () => {
+		const admin = findAdminById(INITIAL_ADMIN, '7a9c1e3f-5b2d-4c6a-8e4f-2d0b6a8c1e3f');
+
+		expect(admin?.nama).toBe('Sri Wahyuni');
+		expect(admin?.status).toBe('Super Admin');
+	});
+
+	test('setiap admin pada daftar dapat ditemukan melalui id-nya', () => {
+		for (const admin of INITIAL_ADMIN) {
+			expect(findAdminById(INITIAL_ADMIN, admin.id)?.id).toBe(admin.id);
+		}
+	});
+
+	test('mengembalikan undefined untuk id yang tidak dikenal atau daftar kosong', () => {
+		expect(findAdminById(INITIAL_ADMIN, 'id-tidak-ada')).toBeUndefined();
+		expect(findAdminById([], '7a9c1e3f-5b2d-4c6a-8e4f-2d0b6a8c1e3f')).toBeUndefined();
 	});
 });

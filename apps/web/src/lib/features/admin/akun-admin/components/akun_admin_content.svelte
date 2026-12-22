@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { INITIAL_ADMIN, PAGE_SIZE, SEMUA_STATUS } from '../constants.ts';
 	import type { Admin, DialogState, FilterStatus } from '../types.ts';
 	import { filterAdmin } from '../utils/admin.ts';
@@ -48,6 +49,10 @@
 		currentPage = Math.min(Math.max(page, 1), totalPages);
 	}
 
+	function handleDetail(admin: Admin) {
+		void goto(`/admin/akun-admin/${admin.id}`);
+	}
+
 	function handleOpenDelete(admin: Admin) {
 		dialog = { type: 'hapus', admin };
 	}
@@ -94,6 +99,7 @@
 			{awalBaris}
 			{akhirBaris}
 			onPageChange={handlePageChange}
+			onDetail={handleDetail}
 			onDelete={handleOpenDelete}
 			onResetFilter={handleResetFilter}
 		/>

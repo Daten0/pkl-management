@@ -1,5 +1,9 @@
 import { SEMUA_PROGRAM } from '../constants.ts';
+import type { ProgramKeahlian } from '../constants.ts';
 import type { FilterProgram, Guru } from '../types.ts';
+
+// NIP pada data guru berformat 18 digit angka tanpa pemisah.
+const POLA_NIP = /^\d{18}$/;
 
 export function filterGuru(
 	guruList: readonly Guru[],
@@ -19,4 +23,23 @@ export function filterGuru(
 
 		return true;
 	});
+}
+
+export function findGuruById(guruList: readonly Guru[], id: string): Guru | undefined {
+	return guruList.find((guru) => guru.id === id);
+}
+
+export function isValidNip(nilai: string): boolean {
+	return POLA_NIP.test(nilai);
+}
+
+export function toggleProgramKeahlian(
+	selected: readonly ProgramKeahlian[],
+	program: ProgramKeahlian
+): ProgramKeahlian[] {
+	if (selected.includes(program)) {
+		return selected.filter((item) => item !== program);
+	}
+
+	return [...selected, program];
 }
