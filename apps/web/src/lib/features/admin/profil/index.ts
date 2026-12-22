@@ -4,4 +4,4 @@ export { default as ProfileHeader } from './components/profile_header.svelte';
 export { default as ProfileInfoCard } from './components/profile_info_card.svelte';
 export { default as PasswordUpdateCard } from './components/update_password.svelte';
 
-export type { AdminProfile, AdminProfileField } from './types.ts';
+export type { AdminAccountStatus, AdminProfile, AdminProfileField } from './types.ts';

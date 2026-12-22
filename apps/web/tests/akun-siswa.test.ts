@@ -4,7 +4,7 @@ import {
 	PROGRAM_KEAHLIAN,
 	SEMUA_PROGRAM
 } from '../src/lib/features/admin/akun-siswa/constants.ts';
-import { filterSiswa } from '../src/lib/features/admin/akun-siswa/utils/siswa.ts';
+import { filterSiswa, findSiswaById } from '../src/lib/features/admin/akun-siswa/utils/siswa.ts';
 import type { Siswa } from '../src/lib/features/admin/akun-siswa/types.ts';
 
 function namaSaja(siswaList: readonly Siswa[]): string[] {
@@ -91,5 +91,27 @@ describe('data dummy siswa', () => {
 		for (const siswa of INITIAL_SISWA) {
 			expect((PROGRAM_KEAHLIAN as readonly string[]).includes(siswa.programKeahlian)).toBe(true);
 		}
+	});
+});
+
+describe('cari siswa berdasarkan id', () => {
+	test('mengembalikan data siswa yang sesuai untuk id yang dikenal', () => {
+		const siswa = findSiswaById(INITIAL_SISWA, '8a2d4c6e-1b3f-4e5a-8c7d-9e0f1a2b3c4d');
+
+		expect(siswa?.nama).toBe('Siti Nurhaliza Putri');
+		expect(siswa?.nis).toBe('0051234502');
+		expect(siswa?.programKeahlian).toBe('Rekayasa Perangkat Lunak');
+		expect(siswa?.kelas).toBe('XI RPL 1');
+	});
+
+	test('setiap siswa pada daftar dapat ditemukan melalui id-nya', () => {
+		for (const siswa of INITIAL_SISWA) {
+			expect(findSiswaById(INITIAL_SISWA, siswa.id)?.id).toBe(siswa.id);
+		}
+	});
+
+	test('mengembalikan undefined untuk id yang tidak dikenal atau daftar kosong', () => {
+		expect(findSiswaById(INITIAL_SISWA, 'id-tidak-ada')).toBeUndefined();
+		expect(findSiswaById([], '8a2d4c6e-1b3f-4e5a-8c7d-9e0f1a2b3c4d')).toBeUndefined();
 	});
 });

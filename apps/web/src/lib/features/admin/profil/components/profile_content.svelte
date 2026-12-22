@@ -5,7 +5,10 @@
 	import PasswordUpdateCard from './update_password.svelte';
 
 	// Data contoh sampai endpoint profil admin tersedia.
-	let adminProfile = $state<AdminProfile>({ username: 'Administrator' });
+	let adminProfile = $state<AdminProfile>({
+		username: 'Administrator',
+		status: 'Super Admin'
+	});
 
 	function handleSaveField(field: AdminProfileField, value: string) {
 		adminProfile[field] = value;

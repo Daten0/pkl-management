@@ -6,7 +6,10 @@ export type Siswa = {
 	nis: string;
 	programKeahlian: ProgramKeahlian;
 	kelas: string;
+	fotoUrl?: string;
 };
+
+export type SiswaField = 'nama' | 'nis' | 'programKeahlian' | 'kelas';
 
 export type FilterProgram = 'Semua' | ProgramKeahlian;
 

@@ -20,3 +20,7 @@ export function filterSiswa(
 		return true;
 	});
 }
+
+export function findSiswaById(siswaList: readonly Siswa[], id: string): Siswa | undefined {
+	return siswaList.find((siswa) => siswa.id === id);
+}

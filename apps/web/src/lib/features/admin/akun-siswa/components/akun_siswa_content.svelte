@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { INITIAL_SISWA, PAGE_SIZE, SEMUA_PROGRAM } from '../constants.ts';
 	import type { DialogState, FilterProgram, Siswa } from '../types.ts';
 	import { filterSiswa } from '../utils/siswa.ts';
@@ -48,6 +49,10 @@
 		currentPage = Math.min(Math.max(page, 1), totalPages);
 	}
 
+	function handleDetail(siswa: Siswa) {
+		void goto(`/admin/akun-siswa/${siswa.id}`);
+	}
+
 	function handleOpenDelete(siswa: Siswa) {
 		dialog = { type: 'hapus', siswa };
 	}
@@ -94,6 +99,7 @@
 			{awalBaris}
 			{akhirBaris}
 			onPageChange={handlePageChange}
+			onDetail={handleDetail}
 			onDelete={handleOpenDelete}
 			onResetFilter={handleResetFilter}
 		/>

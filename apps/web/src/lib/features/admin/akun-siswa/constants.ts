@@ -15,6 +15,14 @@ export const SEMUA_PROGRAM = 'Semua' as const;
 export const PAGE_SIZE = 5;
 export const MAX_PAGE_BUTTONS = 5;
 
+export const FOTO_SISWA_MIME_TYPES = ['image/jpeg', 'image/png'];
+export const FOTO_SISWA_ACCEPT = FOTO_SISWA_MIME_TYPES.join(',');
+export const FOTO_SISWA_MAX_SIZE = 5 * 1024 * 1024;
+export const FOTO_SISWA_ERROR_FORMAT = 'Foto harus berupa JPEG atau PNG.';
+export const FOTO_SISWA_ERROR_SIZE = 'Ukuran foto maksimal 5 MB.';
+
+export const PASSWORD_MIN_LENGTH = 8;
+
 export const INITIAL_SISWA: readonly Siswa[] = [
 	{
 		id: '3f6c1a2b-7d4e-4c8f-9a1b-2d3e4f5a6b7c',
