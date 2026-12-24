@@ -11,8 +11,14 @@
 		FilterStatus,
 		GrupPkl
 	} from '../types.ts';
-	import { filterGrupPkl, hapusGrup, ubahStatusGrup } from '../utils/grup_pkl.ts';
+	import {
+		filterGrupPkl,
+		hapusGrup,
+		hitungRingkasanGrupPkl,
+		ubahStatusGrup
+	} from '../utils/grup_pkl.ts';
 	import GrupPklDeleteDialog from './grup_pkl_delete_dialog.svelte';
+	import GrupPklRingkasan from './grup_pkl_ringkasan.svelte';
 	import GrupPklTable from './grup_pkl_table.svelte';
 	import GrupPklToolbar from './grup_pkl_toolbar.svelte';
 
@@ -32,6 +38,7 @@
 	let awalBaris = $derived((halamanAktif - 1) * PAGE_SIZE);
 	let pagedGrup = $derived(filteredGrup.slice(awalBaris, awalBaris + PAGE_SIZE));
 	let akhirBaris = $derived(Math.min(awalBaris + pagedGrup.length, totalItems));
+	let ringkasan = $derived(hitungRingkasanGrupPkl(grupList));
 
 	$effect(() => {
 		if (currentPage > totalPages) {
@@ -102,6 +109,8 @@
 			Kelola daftar grup PKL siswa beserta status verifikasinya.
 		</p>
 	</div>
+
+	<GrupPklRingkasan {ringkasan} />
 
 	<section
 		class="min-w-0 space-y-4 rounded-xl border border-[#e6d9cc] bg-white p-4 shadow-sm sm:p-5 lg:p-6"

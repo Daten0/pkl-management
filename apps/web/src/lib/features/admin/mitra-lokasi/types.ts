@@ -21,6 +21,12 @@ export type MitraKontrak = {
 
 export type StatusKontrak = 'Aktif' | 'Non-Aktif';
 
+export type MitraRingkasan = {
+	totalMitra: number;
+	kontrakAktif: number;
+	kontrakNonAktif: number;
+};
+
 export type MitraLokasi = {
 	id: string;
 	nama: string;

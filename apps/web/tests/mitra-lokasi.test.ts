@@ -7,6 +7,7 @@ import {
 import {
 	createMitraFormValues,
 	formatRadius,
+	hitungRingkasanMitra,
 	parseMitraForm
 } from '../src/lib/features/admin/mitra-lokasi/utils/mitra.ts';
 import { bulatkanKoordinat } from '../src/lib/features/admin/mitra-lokasi/peta/koordinat.ts';
@@ -47,6 +48,57 @@ describe('radius mitra lokasi', () => {
 			expect(Number.isInteger(mitra.radiusMaxMeter)).toBe(true);
 			expect(mitra.radiusMinMeter).toBeGreaterThanOrEqual(1);
 			expect(mitra.radiusMaxMeter).toBeGreaterThanOrEqual(mitra.radiusMinMeter);
+		}
+	});
+});
+
+describe('ringkasan mitra lokasi', () => {
+	test('menghitung total dan status kontrak dari seluruh data dummy', () => {
+		expect(hitungRingkasanMitra(INITIAL_MITRA, '2026-12-24')).toEqual({
+			totalMitra: 8,
+			kontrakAktif: 5,
+			kontrakNonAktif: 3
+		});
+	});
+
+	test('daftar kosong menghasilkan nol untuk semua indikator', () => {
+		expect(hitungRingkasanMitra([], '2026-12-24')).toEqual({
+			totalMitra: 0,
+			kontrakAktif: 0,
+			kontrakNonAktif: 0
+		});
+	});
+
+	test('perubahan tanggal batas memindahkan status tanpa mengubah total', () => {
+		const mitra = INITIAL_MITRA[0];
+
+		expect(hitungRingkasanMitra([mitra], '2026-06-30')).toEqual({
+			totalMitra: 1,
+			kontrakAktif: 0,
+			kontrakNonAktif: 1
+		});
+		expect(hitungRingkasanMitra([mitra], '2026-07-01')).toEqual({
+			totalMitra: 1,
+			kontrakAktif: 1,
+			kontrakNonAktif: 0
+		});
+		expect(hitungRingkasanMitra([mitra], '2028-06-30')).toEqual({
+			totalMitra: 1,
+			kontrakAktif: 1,
+			kontrakNonAktif: 0
+		});
+		expect(hitungRingkasanMitra([mitra], '2028-07-01')).toEqual({
+			totalMitra: 1,
+			kontrakAktif: 0,
+			kontrakNonAktif: 1
+		});
+	});
+
+	test('total selalu sama dengan jumlah kontrak aktif dan non-aktif', () => {
+		for (const tanggal of ['2025-01-01', '2026-12-24', '2027-03-01', '2030-01-01']) {
+			const hasil = hitungRingkasanMitra(INITIAL_MITRA, tanggal);
+			expect(hasil.totalMitra).toBe(INITIAL_MITRA.length);
+			expect(hasil.kontrakAktif + hasil.kontrakNonAktif).toBe(hasil.totalMitra);
 		}
 	});
 });

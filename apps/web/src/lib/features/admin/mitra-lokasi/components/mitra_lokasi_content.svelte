@@ -9,11 +9,12 @@
 		MitraLokasiInput
 	} from '../types.ts';
 	import { getHariIniIso, statusKontrak } from '../utils/kontrak.ts';
-	import { filterMitra, generateMitraId } from '../utils/mitra.ts';
+	import { filterMitra, generateMitraId, hitungRingkasanMitra } from '../utils/mitra.ts';
 	import MitraDeleteDialog from './mitra_delete_dialog.svelte';
 	import MitraFormDialog from './mitra_form_dialog.svelte';
 	import MitraMoUViewer from './mitra_mou_viewer.svelte';
 	import MitraPerpanjangDialog from './mitra_perpanjang_dialog.svelte';
+	import MitraRingkasan from './mitra_ringkasan.svelte';
 	import MitraTable from './mitra_table.svelte';
 	import MitraToolbar from './mitra_toolbar.svelte';
 
@@ -45,6 +46,7 @@
 	let previewStatus = $derived(
 		previewMitra ? statusKontrak(previewMitra.kontrak, hariIni) : null
 	);
+	let ringkasan = $derived(hitungRingkasanMitra(mitraList, hariIni));
 
 	$effect(() => {
 		const timer = window.setInterval(() => {
@@ -169,6 +171,8 @@
 				kontrak kerja sama MoU.
 			</p>
 		</div>
+
+		<MitraRingkasan {ringkasan} />
 
 		<section
 			class="min-w-0 space-y-4 rounded-xl border border-[#e6d9cc] bg-white p-4 shadow-sm sm:p-5 lg:p-6"

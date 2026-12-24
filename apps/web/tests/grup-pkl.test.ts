@@ -9,6 +9,7 @@ import type { GrupPkl } from '../src/lib/features/admin/grup-pkl/types.ts';
 import {
 	filterGrupPkl,
 	hapusGrup,
+	hitungRingkasanGrupPkl,
 	ubahStatusGrup
 } from '../src/lib/features/admin/grup-pkl/utils/grup_pkl.ts';
 
@@ -248,5 +249,59 @@ describe('data dummy grup PKL', () => {
 			expect(grup.anggota.length).toBeGreaterThan(1);
 		}
 		expect(statusUnik.size).toBe(2);
+	});
+});
+
+describe('ringkasan grup PKL', () => {
+	test('menghitung total dan status dari seluruh data dummy', () => {
+		expect(hitungRingkasanGrupPkl(INITIAL_GRUP_PKL)).toEqual({
+			totalGrup: 8,
+			sudahDiverifikasi: 4,
+			belumDiverifikasi: 4
+		});
+	});
+
+	test('daftar kosong menghasilkan nol untuk semua indikator', () => {
+		expect(hitungRingkasanGrupPkl([])).toEqual({
+			totalGrup: 0,
+			sudahDiverifikasi: 0,
+			belumDiverifikasi: 0
+		});
+	});
+
+	test('perubahan status memindahkan hitungan tanpa mengubah total', () => {
+		const setelahVerifikasi = ubahStatusGrup(
+			INITIAL_GRUP_PKL,
+			ID_DISKOMINFO,
+			'Sudah Diverifikasi'
+		);
+		expect(hitungRingkasanGrupPkl(setelahVerifikasi)).toEqual({
+			totalGrup: 8,
+			sudahDiverifikasi: 5,
+			belumDiverifikasi: 3
+		});
+
+		const setelahBatal = ubahStatusGrup(INITIAL_GRUP_PKL, ID_TELEKOM, 'Belum Diverifikasi');
+		expect(hitungRingkasanGrupPkl(setelahBatal)).toEqual({
+			totalGrup: 8,
+			sudahDiverifikasi: 3,
+			belumDiverifikasi: 5
+		});
+	});
+
+	test('penghapusan menurunkan total dan status terkait', () => {
+		const setelahHapusTerverifikasi = hapusGrup(INITIAL_GRUP_PKL, ID_TELEKOM);
+		expect(hitungRingkasanGrupPkl(setelahHapusTerverifikasi)).toEqual({
+			totalGrup: 7,
+			sudahDiverifikasi: 3,
+			belumDiverifikasi: 4
+		});
+
+		const setelahHapusBelum = hapusGrup(INITIAL_GRUP_PKL, ID_DISKOMINFO);
+		expect(hitungRingkasanGrupPkl(setelahHapusBelum)).toEqual({
+			totalGrup: 7,
+			sudahDiverifikasi: 4,
+			belumDiverifikasi: 3
+		});
 	});
 });

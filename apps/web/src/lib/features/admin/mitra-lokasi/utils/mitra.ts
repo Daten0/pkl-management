@@ -10,9 +10,29 @@ import type {
 	MitraFormValues,
 	MitraKoordinat,
 	MitraLokasi,
-	MitraLokasiInput
+	MitraLokasiInput,
+	MitraRingkasan
 } from '../types.ts';
-import { validasiRentangKontrak } from './kontrak.ts';
+import { statusKontrak, validasiRentangKontrak } from './kontrak.ts';
+
+export function hitungRingkasanMitra(
+	mitraList: readonly MitraLokasi[],
+	hariIni: string
+): MitraRingkasan {
+	let kontrakAktif = 0;
+
+	for (const mitra of mitraList) {
+		if (statusKontrak(mitra.kontrak, hariIni) === 'Aktif') {
+			kontrakAktif += 1;
+		}
+	}
+
+	return {
+		totalMitra: mitraList.length,
+		kontrakAktif,
+		kontrakNonAktif: mitraList.length - kontrakAktif
+	};
+}
 
 export function filterMitra(
 	mitraList: readonly MitraLokasi[],

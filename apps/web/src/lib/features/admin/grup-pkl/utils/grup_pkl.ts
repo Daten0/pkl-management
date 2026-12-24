@@ -1,5 +1,27 @@
 import { SEMUA_PROGRAM, SEMUA_STATUS } from '../constants.ts';
-import type { FilterProgram, FilterStatus, GrupPkl, StatusGrup } from '../types.ts';
+import type {
+	FilterProgram,
+	FilterStatus,
+	GrupPkl,
+	GrupPklRingkasan,
+	StatusGrup
+} from '../types.ts';
+
+export function hitungRingkasanGrupPkl(grupList: readonly GrupPkl[]): GrupPklRingkasan {
+	let sudahDiverifikasi = 0;
+
+	for (const grup of grupList) {
+		if (grup.status === 'Sudah Diverifikasi') {
+			sudahDiverifikasi += 1;
+		}
+	}
+
+	return {
+		totalGrup: grupList.length,
+		sudahDiverifikasi,
+		belumDiverifikasi: grupList.length - sudahDiverifikasi
+	};
+}
 
 export function filterGrupPkl(
 	grupList: readonly GrupPkl[],
