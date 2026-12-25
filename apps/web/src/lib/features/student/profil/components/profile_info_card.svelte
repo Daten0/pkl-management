@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PROGRAM_KEAHLIAN } from '../constants.ts';
 	import type { ProfileField, StudentProfile } from '../types.ts';
 	import ProfileFieldInput from './profile_field.svelte';
 
@@ -29,6 +30,7 @@
 			field="programKeahlian"
 			label="Program Keahlian"
 			value={profile.programKeahlian}
+			options={PROGRAM_KEAHLIAN}
 			onSave={onSaveField}
 		/>
 

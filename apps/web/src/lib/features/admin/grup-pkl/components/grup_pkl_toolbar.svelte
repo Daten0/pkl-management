@@ -8,7 +8,8 @@
 		statusFilter,
 		onQueryChange,
 		onProgramFilterChange,
-		onStatusFilterChange
+		onStatusFilterChange,
+		onCreate
 	}: {
 		query: string;
 		programFilter: FilterProgram;
@@ -16,6 +17,7 @@
 		onQueryChange: (value: string) => void;
 		onProgramFilterChange: (value: FilterProgram) => void;
 		onStatusFilterChange: (value: FilterStatus) => void;
+		onCreate: () => void;
 	} = $props();
 
 	function handleSearchInput(event: Event) {
@@ -93,6 +95,7 @@
 
 	<button
 		type="button"
+		onclick={onCreate}
 		class="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:col-span-2 xl:col-span-1 xl:w-auto"
 	>
 		<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

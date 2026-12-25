@@ -8,6 +8,11 @@ export type GrupPkl = {
 	programKeahlian: ProgramKeahlian;
 	status: StatusGrup;
 	anggota: string[];
+	mitraId: string;
+	tanggalMasuk: string;
+	tanggalSelesai: string;
+	ketua: string;
+	guruPembimbingId: string;
 };
 
 export type GrupPklRingkasan = {
@@ -20,4 +25,69 @@ export type FilterProgram = 'Semua' | ProgramKeahlian;
 
 export type FilterStatus = 'Semua' | StatusGrup;
 
-export type DialogState = { type: 'tutup' } | { type: 'hapus'; grup: GrupPkl };
+export type OpsiMitraGrup = {
+	id: string;
+	nama: string;
+	programKeahlian: ProgramKeahlian;
+};
+
+export type OpsiSiswaGrup = {
+	id: string;
+	nama: string;
+	nis: string;
+	kelas: string;
+	programKeahlian: ProgramKeahlian;
+};
+
+export type OpsiGuruGrup = {
+	id: string;
+	nama: string;
+	nip: string;
+	programKeahlian: readonly ProgramKeahlian[];
+};
+
+export type OpsiGrupPkl = {
+	mitraList: readonly OpsiMitraGrup[];
+	siswaList: readonly OpsiSiswaGrup[];
+	guruList: readonly OpsiGuruGrup[];
+};
+
+export type OpsiTurunanGrup = {
+	mitraList: OpsiMitraGrup[];
+	siswaList: OpsiSiswaGrup[];
+	guruList: OpsiGuruGrup[];
+};
+
+export type OpsiPencarianGrup = {
+	id: string;
+	label: string;
+	teksCari: string;
+};
+
+export type GrupPklFormValues = {
+	programKeahlian: ProgramKeahlian | '';
+	mitraId: string;
+	tanggalMasuk: string;
+	tanggalSelesai: string;
+	anggotaIds: string[];
+	ketuaId: string;
+	guruId: string;
+};
+
+export type GrupPklFormField = keyof GrupPklFormValues;
+
+export type GrupPklFormErrors = Partial<Record<GrupPklFormField, string>>;
+
+export type BuatGrupPklInput = GrupPklFormValues & {
+	programKeahlian: ProgramKeahlian;
+};
+
+export type GrupPklFormResult = {
+	data: BuatGrupPklInput | null;
+	errors: GrupPklFormErrors;
+};
+
+export type DialogState =
+	| { type: 'tutup' }
+	| { type: 'buat' }
+	| { type: 'hapus'; grup: GrupPkl };

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { INITIAL_GURU } from '#lib/features/admin/akun-guru/index.ts';
+	import { INITIAL_SISWA } from '#lib/features/admin/akun-siswa/index.ts';
+	import { INITIAL_MITRA } from '#lib/features/admin/mitra-lokasi/index.ts';
 	import {
 		INITIAL_GRUP_PKL,
 		PAGE_SIZE,
@@ -6,17 +9,20 @@
 		SEMUA_STATUS
 	} from '../constants.ts';
 	import type {
+		BuatGrupPklInput,
 		DialogState,
 		FilterProgram,
 		FilterStatus,
 		GrupPkl
 	} from '../types.ts';
 	import {
+		buatGrupPkl,
 		filterGrupPkl,
 		hapusGrup,
 		hitungRingkasanGrupPkl,
 		ubahStatusGrup
 	} from '../utils/grup_pkl.ts';
+	import GrupPklCreateDialog from './grup_pkl_create_dialog.svelte';
 	import GrupPklDeleteDialog from './grup_pkl_delete_dialog.svelte';
 	import GrupPklRingkasan from './grup_pkl_ringkasan.svelte';
 	import GrupPklTable from './grup_pkl_table.svelte';
@@ -86,6 +92,21 @@
 		grupList = ubahStatusGrup(grupList, grup.id, 'Belum Diverifikasi');
 	}
 
+	function handleOpenCreate() {
+		dialog = { type: 'buat' };
+	}
+
+	function handleConfirmCreate(input: BuatGrupPklInput) {
+		const grupBaru = buatGrupPkl(input, {
+			mitraList: INITIAL_MITRA,
+			siswaList: INITIAL_SISWA,
+			guruList: INITIAL_GURU
+		});
+		grupList = [grupBaru, ...grupList];
+		handleResetFilter();
+		dialog = { type: 'tutup' };
+	}
+
 	function handleOpenDelete(grup: GrupPkl) {
 		dialog = { type: 'hapus', grup };
 	}
@@ -123,6 +144,7 @@
 			onQueryChange={handleQueryChange}
 			onProgramFilterChange={handleProgramFilterChange}
 			onStatusFilterChange={handleStatusFilterChange}
+			onCreate={handleOpenCreate}
 		/>
 
 		<GrupPklTable
@@ -142,6 +164,15 @@
 			onResetFilter={handleResetFilter}
 		/>
 	</section>
+
+	<GrupPklCreateDialog
+		open={dialog.type === 'buat'}
+		mitraList={INITIAL_MITRA}
+		siswaList={INITIAL_SISWA}
+		guruList={INITIAL_GURU}
+		onConfirm={handleConfirmCreate}
+		onClose={handleCloseDialog}
+	/>
 
 	<GrupPklDeleteDialog
 		open={dialog.type === 'hapus'}

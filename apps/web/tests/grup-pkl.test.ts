@@ -1,17 +1,32 @@
 import { describe, expect, test } from 'bun:test';
+import { INITIAL_GURU } from '../src/lib/features/admin/akun-guru/constants.ts';
+import { INITIAL_SISWA } from '../src/lib/features/admin/akun-siswa/constants.ts';
 import {
 	INITIAL_GRUP_PKL,
 	PROGRAM_KEAHLIAN,
 	SEMUA_PROGRAM,
 	SEMUA_STATUS
 } from '../src/lib/features/admin/grup-pkl/constants.ts';
-import type { GrupPkl } from '../src/lib/features/admin/grup-pkl/types.ts';
+import type {
+	GrupPkl,
+	GrupPklFormValues,
+	OpsiGrupPkl,
+	OpsiPencarianGrup
+} from '../src/lib/features/admin/grup-pkl/types.ts';
 import {
+	buatGrupPkl,
+	createGrupPklFormValues,
 	filterGrupPkl,
+	filterOpsiPencarian,
+	hapusAnggotaGrup,
 	hapusGrup,
 	hitungRingkasanGrupPkl,
+	parseBuatGrupPklForm,
+	saringOpsiGrupPerProgram,
+	tambahAnggotaGrup,
 	ubahStatusGrup
 } from '../src/lib/features/admin/grup-pkl/utils/grup_pkl.ts';
+import { INITIAL_MITRA } from '../src/lib/features/admin/mitra-lokasi/constants.ts';
 
 const ID_TELEKOM = 'c32d3091-26f9-492c-b700-aeea250b1a11';
 const ID_SOLUSI = '5c7729e2-17f1-4ea4-818d-3c543d425ca6';
@@ -22,12 +37,37 @@ const ID_DISKOMINFO = '2f2133d5-7cce-4c00-a96a-aa65067558fc';
 const ID_PELINDO = '2732c8f3-710d-45e7-9db7-81596ab5171d';
 const ID_RUMAH = 'e451f710-55d0-482d-9259-d2ddb3baab88';
 
+const ID_MITRA_TELEKOM = 'mitra-001';
+const ID_MITRA_RPL = 'mitra-003';
+const ID_SISWA_ANDI = '3f6c1a2b-7d4e-4c8f-9a1b-2d3e4f5a6b7c';
+const ID_SISWA_PUTRI = '9d1f3b5c-7a9e-4c1d-8f2b-4e6a8c0d2f5b';
+const ID_GURU_BAMBANG = '6b1e4f2a-8c3d-4a7b-9e5f-1d2c3b4a5e6f';
+const ID_GURU_DEWI = 'a7c2e9d4-3f1b-4b6c-8d2e-5f7a9c1b3d4e';
+
+const OPSI_GRUP: OpsiGrupPkl = {
+	mitraList: INITIAL_MITRA,
+	siswaList: INITIAL_SISWA,
+	guruList: INITIAL_GURU
+};
+
 function idSaja(grupList: readonly GrupPkl[]): string[] {
 	return grupList.map((grup) => grup.id);
 }
 
 function salinData(): GrupPkl[] {
 	return INITIAL_GRUP_PKL.map((grup) => ({ ...grup, anggota: [...grup.anggota] }));
+}
+
+function formValid(): GrupPklFormValues {
+	return {
+		programKeahlian: 'Teknik Komputer dan Jaringan',
+		mitraId: ID_MITRA_TELEKOM,
+		tanggalMasuk: '2026-07-01',
+		tanggalSelesai: '2026-12-31',
+		anggotaIds: [ID_SISWA_ANDI, ID_SISWA_PUTRI],
+		ketuaId: ID_SISWA_ANDI,
+		guruId: ID_GURU_BAMBANG
+	};
 }
 
 describe('filter grup PKL', () => {
@@ -247,6 +287,10 @@ describe('data dummy grup PKL', () => {
 			expect(polaUuidV4.test(grup.id)).toBe(true);
 			expect((PROGRAM_KEAHLIAN as readonly string[]).includes(grup.programKeahlian)).toBe(true);
 			expect(grup.anggota.length).toBeGreaterThan(1);
+			expect(grup.anggota).toContain(grup.ketua);
+			expect(INITIAL_MITRA.some((mitra) => mitra.id === grup.mitraId)).toBe(true);
+			expect(INITIAL_GURU.some((guru) => guru.id === grup.guruPembimbingId)).toBe(true);
+			expect(grup.tanggalMasuk <= grup.tanggalSelesai).toBe(true);
 		}
 		expect(statusUnik.size).toBe(2);
 	});
@@ -303,5 +347,335 @@ describe('ringkasan grup PKL', () => {
 			sudahDiverifikasi: 4,
 			belumDiverifikasi: 3
 		});
+	});
+});
+
+describe('opsi turunan dan pencarian grup PKL', () => {
+	test('program keahlian menyaring lokasi, anggota, dan guru yang sesuai', () => {
+		const tkj = saringOpsiGrupPerProgram(OPSI_GRUP, 'Teknik Komputer dan Jaringan');
+		expect(tkj.mitraList.map((mitra) => mitra.id)).toEqual([
+			'mitra-001',
+			'mitra-002',
+			'mitra-007'
+		]);
+		expect(tkj.siswaList.map((siswa) => siswa.nama)).toEqual([
+			'Andi Muhammad Fadli',
+			'Putri Amelia Sari',
+			'Fajar Nugroho'
+		]);
+		expect(tkj.guruList.map((guru) => guru.nama)).toEqual([
+			'Bambang Sutrisno',
+			'Dewi Kartika Sari',
+			'Yusuf Maulana',
+			'Rudi Hartono'
+		]);
+
+		const rpl = saringOpsiGrupPerProgram(OPSI_GRUP, 'Rekayasa Perangkat Lunak');
+		expect(rpl.mitraList.map((mitra) => mitra.id)).toEqual(['mitra-003', 'mitra-008']);
+		expect(rpl.siswaList.map((siswa) => siswa.nama)).toEqual([
+			'Siti Nurhaliza Putri',
+			'Bagus Setiawan',
+			'Ayu Wulandari'
+		]);
+		expect(rpl.guruList.map((guru) => guru.nama)).toEqual([
+			'Dewi Kartika Sari',
+			'Lestari Handayani',
+			'Yusuf Maulana',
+			'Taufik Hidayat'
+		]);
+	});
+
+	test('program kosong mengosongkan semua opsi turunan', () => {
+		expect(saringOpsiGrupPerProgram(OPSI_GRUP, '')).toEqual({
+			mitraList: [],
+			siswaList: [],
+			guruList: []
+		});
+	});
+
+	test('pencarian opsi mencocokkan nama, NIS, dan kelas tanpa peka huruf', () => {
+		const tkj = saringOpsiGrupPerProgram(OPSI_GRUP, 'Teknik Komputer dan Jaringan');
+		const opsiMitra: OpsiPencarianGrup[] = OPSI_GRUP.mitraList.map((mitra) => ({
+			id: mitra.id,
+			label: mitra.nama,
+			teksCari: mitra.nama
+		}));
+		const opsiSiswa: OpsiPencarianGrup[] = tkj.siswaList.map((siswa) => ({
+			id: siswa.id,
+			label: `${siswa.nis} — ${siswa.nama} (${siswa.kelas})`,
+			teksCari: `${siswa.nama} ${siswa.nis} ${siswa.kelas}`
+		}));
+
+		expect(filterOpsiPencarian(opsiMitra, '  digital ').map((item) => item.id)).toEqual([
+			'mitra-003'
+		]);
+		expect(filterOpsiPencarian(opsiMitra, 'tidak-ada')).toEqual([]);
+
+		expect(filterOpsiPencarian(opsiSiswa, '0051234506').map((item) => item.id)).toEqual([
+			ID_SISWA_PUTRI
+		]);
+		expect(filterOpsiPencarian(opsiSiswa, 'andi').map((item) => item.id)).toEqual([
+			ID_SISWA_ANDI
+		]);
+		expect(filterOpsiPencarian(opsiSiswa, 'xi tkj').map((item) => item.id)).toEqual([
+			ID_SISWA_PUTRI
+		]);
+
+		const semua = filterOpsiPencarian(opsiSiswa, '   ');
+		expect(semua).not.toBe(opsiSiswa);
+		expect(semua.map((item) => item.id)).toEqual([
+			ID_SISWA_ANDI,
+			ID_SISWA_PUTRI,
+			'5e7a9c1d-3f5b-4c7e-9a1c-3e5b7d9f0a2c'
+		]);
+	});
+});
+
+describe('form buat grup PKL', () => {
+	test('nilai awal form kosong dan tidak memiliki anggota maupun ketua', () => {
+		expect(createGrupPklFormValues()).toEqual({
+			programKeahlian: '',
+			mitraId: '',
+			tanggalMasuk: '',
+			tanggalSelesai: '',
+			anggotaIds: [],
+			ketuaId: '',
+			guruId: ''
+		});
+	});
+
+	test('menambah anggota sesuai urutan tanpa duplikasi dan tanpa memilih ketua otomatis', () => {
+		const awal = createGrupPklFormValues();
+		const setelahAndi = tambahAnggotaGrup(awal, ID_SISWA_ANDI);
+
+		expect(setelahAndi.anggotaIds).toEqual([ID_SISWA_ANDI]);
+		expect(setelahAndi.ketuaId).toBe('');
+		expect(awal.anggotaIds).toEqual([]);
+
+		const setelahPutri = tambahAnggotaGrup(setelahAndi, ID_SISWA_PUTRI);
+		expect(setelahPutri.anggotaIds).toEqual([ID_SISWA_ANDI, ID_SISWA_PUTRI]);
+
+		const duplikat = tambahAnggotaGrup(setelahPutri, ID_SISWA_ANDI);
+		expect(duplikat.anggotaIds).toEqual([ID_SISWA_ANDI, ID_SISWA_PUTRI]);
+		expect(duplikat).not.toBe(setelahPutri);
+
+		const kosong = tambahAnggotaGrup(setelahPutri, '   ');
+		expect(kosong.anggotaIds).toEqual([ID_SISWA_ANDI, ID_SISWA_PUTRI]);
+	});
+
+	test('menghapus anggota non-ketua mempertahankan ketua dan menghapus ketua mengosongkan pilihan', () => {
+		const awal = formValid();
+
+		const tanpaPutri = hapusAnggotaGrup(awal, ID_SISWA_PUTRI);
+		expect(tanpaPutri.anggotaIds).toEqual([ID_SISWA_ANDI]);
+		expect(tanpaPutri.ketuaId).toBe(ID_SISWA_ANDI);
+
+		const tanpaKetua = hapusAnggotaGrup(awal, ID_SISWA_ANDI);
+		expect(tanpaKetua.anggotaIds).toEqual([ID_SISWA_PUTRI]);
+		expect(tanpaKetua.ketuaId).toBe('');
+
+		expect(awal.anggotaIds).toEqual([ID_SISWA_ANDI, ID_SISWA_PUTRI]);
+		expect(awal.ketuaId).toBe(ID_SISWA_ANDI);
+	});
+
+	test('data valid menghasilkan input dengan anggota unik dan urutan tetap', () => {
+		const result = parseBuatGrupPklForm(
+			{
+				...formValid(),
+				mitraId: ` ${ID_MITRA_TELEKOM} `,
+				anggotaIds: [ID_SISWA_ANDI, ID_SISWA_ANDI, ID_SISWA_PUTRI]
+			},
+			OPSI_GRUP
+		);
+
+		expect(result.errors).toEqual({});
+		expect(result.data).toEqual({
+			programKeahlian: 'Teknik Komputer dan Jaringan',
+			mitraId: ID_MITRA_TELEKOM,
+			tanggalMasuk: '2026-07-01',
+			tanggalSelesai: '2026-12-31',
+			anggotaIds: [ID_SISWA_ANDI, ID_SISWA_PUTRI],
+			ketuaId: ID_SISWA_ANDI,
+			guruId: ID_GURU_BAMBANG
+		});
+	});
+
+	test('form kosong menampilkan error wajib untuk field utama', () => {
+		const result = parseBuatGrupPklForm(createGrupPklFormValues(), OPSI_GRUP);
+
+		expect(result.data).toBeNull();
+		expect(result.errors).toEqual({
+			programKeahlian: 'Program keahlian wajib dipilih.',
+			mitraId: 'Lokasi PKL wajib dipilih.',
+			tanggalMasuk: 'Tanggal masuk PKL wajib diisi.',
+			tanggalSelesai: 'Tanggal selesai PKL wajib diisi.',
+			anggotaIds: 'Pilih minimal satu anggota kelompok.',
+			guruId: 'Guru pembimbing wajib dipilih.'
+		});
+	});
+
+	test('program keahlian wajib dipilih dan harus valid', () => {
+		const tanpaProgram = parseBuatGrupPklForm(
+			{ ...formValid(), programKeahlian: '' },
+			OPSI_GRUP
+		);
+		expect(tanpaProgram.data).toBeNull();
+		expect(tanpaProgram.errors).toEqual({
+			programKeahlian: 'Program keahlian wajib dipilih.'
+		});
+
+		const programAsing = parseBuatGrupPklForm(
+			{ ...formValid(), programKeahlian: 'Program Fiktif' as never },
+			OPSI_GRUP
+		);
+		expect(programAsing.data).toBeNull();
+		expect(programAsing.errors).toEqual({
+			programKeahlian: 'Program keahlian tidak valid.'
+		});
+	});
+
+	test('menolak lokasi, anggota, dan guru yang tidak sesuai program keahlian', () => {
+		const result = parseBuatGrupPklForm(
+			{ ...formValid(), programKeahlian: 'Rekayasa Perangkat Lunak' },
+			OPSI_GRUP
+		);
+
+		expect(result.data).toBeNull();
+		expect(result.errors).toEqual({
+			mitraId: 'Lokasi PKL tidak sesuai program keahlian.',
+			anggotaIds: 'Ada anggota kelompok yang tidak sesuai program keahlian.',
+			guruId: 'Guru pembimbing tidak sesuai program keahlian.'
+		});
+	});
+
+	test('tanggal selesai tidak boleh lebih awal dari tanggal masuk', () => {
+		const result = parseBuatGrupPklForm(
+			{ ...formValid(), tanggalSelesai: '2026-06-30' },
+			OPSI_GRUP
+		);
+
+		expect(result.data).toBeNull();
+		expect(result.errors).toEqual({
+			tanggalSelesai: 'Tanggal selesai PKL tidak boleh lebih awal dari tanggal masuk PKL.'
+		});
+	});
+
+	test('ketua wajib dipilih dan harus berasal dari anggota terpilih', () => {
+		const tanpaKetua = parseBuatGrupPklForm({ ...formValid(), ketuaId: '' }, OPSI_GRUP);
+		expect(tanpaKetua.data).toBeNull();
+		expect(tanpaKetua.errors).toEqual({
+			ketuaId: 'Pilih ketua kelompok dari anggota terpilih.'
+		});
+
+		const ketuaLuar = parseBuatGrupPklForm(
+			{ ...formValid(), ketuaId: 'id-siswa-lain' },
+			OPSI_GRUP
+		);
+		expect(ketuaLuar.data).toBeNull();
+		expect(ketuaLuar.errors).toEqual({
+			ketuaId: 'Ketua kelompok harus berasal dari anggota terpilih.'
+		});
+	});
+
+	test('menolak pilihan lokasi, anggota, atau guru yang tidak ada di opsi', () => {
+		const result = parseBuatGrupPklForm(
+			{
+				...formValid(),
+				mitraId: 'mitra-tidak-ada',
+				anggotaIds: ['siswa-tidak-ada'],
+				ketuaId: 'siswa-tidak-ada',
+				guruId: 'guru-tidak-ada'
+			},
+			OPSI_GRUP
+		);
+
+		expect(result.data).toBeNull();
+		expect(result.errors).toEqual({
+			mitraId: 'Lokasi PKL tidak ditemukan.',
+			anggotaIds: 'Ada anggota kelompok yang tidak ditemukan.',
+			guruId: 'Guru pembimbing tidak ditemukan.'
+		});
+	});
+});
+
+describe('buat grup PKL baru', () => {
+	test('membuat grup belum diverifikasi dengan data lokasi, tanggal, ketua, dan anggota hasil resolusi', () => {
+		const input = formValid();
+		const result = buatGrupPkl(input, OPSI_GRUP);
+		const polaUuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+		expect(polaUuidV4.test(result.id)).toBe(true);
+		expect(result).toEqual({
+			id: result.id,
+			namaLokasiPkl: 'PT Telekomunikasi Indonesia Witel Makassar',
+			programKeahlian: 'Teknik Komputer dan Jaringan',
+			status: 'Belum Diverifikasi',
+			anggota: ['Andi Muhammad Fadli', 'Putri Amelia Sari'],
+			mitraId: ID_MITRA_TELEKOM,
+			tanggalMasuk: '2026-07-01',
+			tanggalSelesai: '2026-12-31',
+			ketua: 'Andi Muhammad Fadli',
+			guruPembimbingId: ID_GURU_BAMBANG
+		});
+		expect(input).toEqual(formValid());
+	});
+
+	test('menyimpan nama anggota kedua saat dipilih sebagai ketua', () => {
+		const result = buatGrupPkl({ ...formValid(), ketuaId: ID_SISWA_PUTRI }, OPSI_GRUP);
+
+		expect(result.ketua).toBe('Putri Amelia Sari');
+		expect(result.anggota).toEqual(['Andi Muhammad Fadli', 'Putri Amelia Sari']);
+	});
+
+	test('menolak input yang ketuanya bukan anggota terpilih', () => {
+		expect(() =>
+			buatGrupPkl({ ...formValid(), ketuaId: 'id-siswa-lain' }, OPSI_GRUP)
+		).toThrow('Ketua kelompok harus berasal dari anggota terpilih.');
+	});
+
+	test('menolak lokasi, anggota, dan guru yang tidak sesuai program keahlian', () => {
+		expect(() =>
+			buatGrupPkl(
+				{ ...formValid(), programKeahlian: 'Rekayasa Perangkat Lunak', guruId: ID_GURU_DEWI },
+				OPSI_GRUP
+			)
+		).toThrow('Lokasi PKL tidak sesuai program keahlian.');
+
+		expect(() =>
+			buatGrupPkl(
+				{
+					...formValid(),
+					programKeahlian: 'Rekayasa Perangkat Lunak',
+					mitraId: ID_MITRA_RPL,
+					guruId: ID_GURU_DEWI
+				},
+				OPSI_GRUP
+			)
+		).toThrow('Anggota kelompok tidak sesuai program keahlian.');
+
+		expect(() =>
+			buatGrupPkl(
+				{
+					...formValid(),
+					programKeahlian: 'Rekayasa Perangkat Lunak',
+					mitraId: ID_MITRA_RPL
+				},
+				OPSI_GRUP
+			)
+		).toThrow('Guru pembimbing tidak sesuai program keahlian.');
+	});
+
+	test('grup baru menambah total dan indikator belum diverifikasi pada ringkasan', () => {
+		const grupBaru = buatGrupPkl(formValid(), OPSI_GRUP);
+		const daftarBaru = [grupBaru, ...salinData()];
+
+		expect(hitungRingkasanGrupPkl(daftarBaru)).toEqual({
+			totalGrup: 9,
+			sudahDiverifikasi: 4,
+			belumDiverifikasi: 5
+		});
+		expect(
+			idSaja(filterGrupPkl(daftarBaru, 'Putri Amelia', SEMUA_PROGRAM, SEMUA_STATUS))
+		).toContain(grupBaru.id);
 	});
 });

@@ -31,7 +31,7 @@
 	const isSelect = $derived(options.length > 0);
 
 	async function mulaiEdit() {
-		draft = value;
+		draft = isSelect && !options.includes(value) ? '' : value;
 		error = '';
 		status = '';
 		isEditing = true;
@@ -57,12 +57,19 @@
 		const nilai = draft.trim();
 
 		if (!nilai) {
-			error = `${label} wajib diisi.`;
+			error = isSelect ? `Pilih ${label} terlebih dahulu.` : `${label} wajib diisi.`;
 			await tick();
 
 			if (isSelect) selectEl?.focus();
 			else inputEl?.focus();
 
+			return;
+		}
+
+		if (isSelect && !options.includes(nilai)) {
+			error = `Pilih ${label} yang valid.`;
+			await tick();
+			selectEl?.focus();
 			return;
 		}
 
@@ -107,6 +114,7 @@
 						? 'border-red-500 focus:border-red-500 focus:ring-red-500'
 						: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500'}"
 				>
+					<option value="" disabled>Pilih {label}</option>
 					{#each options as opsi (opsi)}
 						<option value={opsi}>{opsi}</option>
 					{/each}

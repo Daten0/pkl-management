@@ -6,12 +6,14 @@
 		field,
 		label,
 		value,
+		options = [],
 		autocomplete = 'off',
 		onSave
 	}: {
 		field: ProfileField;
 		label: string;
 		value: string;
+		options?: readonly string[];
 		autocomplete?: 'off' | 'name';
 		onSave: (field: ProfileField, value: string) => void;
 	} = $props();
@@ -21,19 +23,26 @@
 	let error = $state('');
 	let status = $state('');
 	let inputEl = $state<HTMLInputElement>();
+	let selectEl = $state<HTMLSelectElement>();
 	let editButtonEl = $state<HTMLButtonElement>();
 
 	const inputId = $derived(`profil-${field}`);
 	const errorId = $derived(`${inputId}-error`);
+	const isSelect = $derived(options.length > 0);
 
 	async function mulaiEdit() {
-		draft = value;
+		draft = isSelect && !options.includes(value) ? '' : value;
 		error = '';
 		status = '';
 		isEditing = true;
 		await tick();
-		inputEl?.focus();
-		inputEl?.select();
+
+		if (isSelect) {
+			selectEl?.focus();
+		} else {
+			inputEl?.focus();
+			inputEl?.select();
+		}
 	}
 
 	async function batal() {
@@ -48,9 +57,19 @@
 		const nilai = draft.trim();
 
 		if (!nilai) {
-			error = `${label} wajib diisi.`;
+			error = isSelect ? `Pilih ${label} terlebih dahulu.` : `${label} wajib diisi.`;
 			await tick();
-			inputEl?.focus();
+
+			if (isSelect) selectEl?.focus();
+			else inputEl?.focus();
+
+			return;
+		}
+
+		if (isSelect && !options.includes(nilai)) {
+			error = `Pilih ${label} yang valid.`;
+			await tick();
+			selectEl?.focus();
 			return;
 		}
 
@@ -83,24 +102,45 @@
 		{#if isEditing}
 			<label for={inputId} class="mb-1 block text-sm font-medium text-[#6f4e37]">{label}</label>
 
-			<input
-				bind:this={inputEl}
-				id={inputId}
-				type="text"
-				bind:value={draft}
-				{autocomplete}
-				aria-invalid={error ? 'true' : undefined}
-				aria-describedby={error ? errorId : undefined}
-				onkeydown={handleKeydown}
-				class="min-h-11 w-full rounded-lg border bg-white px-3 text-[#6f4e37] focus:outline-none focus:ring-1 {error
-					? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-					: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500'}"
-			/>
+			{#if isSelect}
+				<select
+					bind:this={selectEl}
+					id={inputId}
+					bind:value={draft}
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? errorId : undefined}
+					onkeydown={handleKeydown}
+					class="min-h-11 w-full rounded-lg border bg-white px-3 text-[#6f4e37] focus:outline-none focus:ring-1 {error
+						? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+						: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500'}"
+				>
+					<option value="" disabled>Pilih {label}</option>
+					{#each options as opsi (opsi)}
+						<option value={opsi}>{opsi}</option>
+					{/each}
+				</select>
+			{:else}
+				<input
+					bind:this={inputEl}
+					id={inputId}
+					type="text"
+					bind:value={draft}
+					{autocomplete}
+					aria-invalid={error ? 'true' : undefined}
+					aria-describedby={error ? errorId : undefined}
+					onkeydown={handleKeydown}
+					class="min-h-11 w-full rounded-lg border bg-white px-3 text-[#6f4e37] focus:outline-none focus:ring-1 {error
+						? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+						: 'border-[#e6d9cc] focus:border-orange-500 focus:ring-orange-500'}"
+				/>
+			{/if}
 		{:else}
 			<span class="mb-1 block text-sm font-medium text-[#6f4e37]">{label}</span>
 
-			<div class="flex min-h-11 w-full cursor-default items-center rounded-lg border border-[#e6d9cc] bg-[#f4ebe1]/40 px-3 py-2 text-[#6f4e37]">
-				{value}
+			<div
+				class="flex min-h-11 w-full cursor-default items-center rounded-lg border border-[#e6d9cc] bg-[#f4ebe1]/40 px-3 py-2 text-[#6f4e37]"
+			>
+				<span class="break-words">{value}</span>
 			</div>
 		{/if}
 	</div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		PROGRAM_KEAHLIAN,
 		PasswordUpdateCard,
 		ProfileHeader,
 		ProfileInfoCard,
@@ -18,6 +19,12 @@
 	});
 
 	function handleSaveField(field: ProfileField, value: string) {
+		if (field === 'programKeahlian') {
+			const program = PROGRAM_KEAHLIAN.find((opsi) => opsi === value);
+			if (program) studentProfile.programKeahlian = program;
+			return;
+		}
+
 		studentProfile[field] = value;
 		// TODO: ganti dengan PATCH /siswa/profil dengan body { [field]: value }.
 	}
