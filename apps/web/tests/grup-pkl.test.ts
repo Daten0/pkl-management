@@ -15,6 +15,7 @@ import type {
 } from '../src/lib/features/admin/grup-pkl/types.ts';
 import {
 	buatGrupPkl,
+	cariGuruPembimbing,
 	createGrupPklFormValues,
 	filterGrupPkl,
 	filterOpsiPencarian,
@@ -22,9 +23,13 @@ import {
 	hapusGrup,
 	hitungRingkasanGrupPkl,
 	parseBuatGrupPklForm,
+	pilihGuruPembimbing,
+	saringGuruUntukProgram,
 	saringOpsiGrupPerProgram,
 	tambahAnggotaGrup,
-	ubahStatusGrup
+	ubahStatusGrup,
+	validasiGuruPembimbing,
+	verifikasiGrupPkl
 } from '../src/lib/features/admin/grup-pkl/utils/grup_pkl.ts';
 import { INITIAL_MITRA } from '../src/lib/features/admin/mitra-lokasi/constants.ts';
 
@@ -43,6 +48,7 @@ const ID_SISWA_ANDI = '3f6c1a2b-7d4e-4c8f-9a1b-2d3e4f5a6b7c';
 const ID_SISWA_PUTRI = '9d1f3b5c-7a9e-4c1d-8f2b-4e6a8c0d2f5b';
 const ID_GURU_BAMBANG = '6b1e4f2a-8c3d-4a7b-9e5f-1d2c3b4a5e6f';
 const ID_GURU_DEWI = 'a7c2e9d4-3f1b-4b6c-8d2e-5f7a9c1b3d4e';
+const ID_GURU_LESTARI = '9c3e7a1f-2b4d-4f5a-8e6c-0a2c4e6b8d1f';
 
 const OPSI_GRUP: OpsiGrupPkl = {
 	mitraList: INITIAL_MITRA,
@@ -242,6 +248,173 @@ describe('ubah status grup PKL', () => {
 	});
 });
 
+describe('guru pembimbing grup PKL', () => {
+	test('mencari guru berdasarkan id dan mengembalikan null bila kosong atau tidak dikenal', () => {
+		expect(cariGuruPembimbing({ guruPembimbingId: null }, INITIAL_GURU)).toBeNull();
+		expect(cariGuruPembimbing({ guruPembimbingId: 'guru-tidak-ada' }, INITIAL_GURU)).toBeNull();
+		expect(cariGuruPembimbing({ guruPembimbingId: ID_GURU_BAMBANG }, INITIAL_GURU)?.nama).toBe(
+			'Bambang Sutrisno'
+		);
+	});
+
+	test('menyaring guru sesuai program keahlian', () => {
+		expect(saringGuruUntukProgram('Teknik Komputer dan Jaringan', INITIAL_GURU).map((guru) => guru.nama)).toEqual([
+			'Bambang Sutrisno',
+			'Dewi Kartika Sari',
+			'Yusuf Maulana',
+			'Rudi Hartono'
+		]);
+		expect(saringGuruUntukProgram('Multimedia', INITIAL_GURU).map((guru) => guru.nama)).toEqual([
+			'Hendra Wijaya',
+			'Rina Marlina',
+			'Yusuf Maulana',
+			'Nurul Hidayah'
+		]);
+	});
+
+	test('menetapkan guru sesuai program pada grup tanpa guru tanpa mengubah status', () => {
+		const sumber = salinData();
+		const hasil = pilihGuruPembimbing(sumber, ID_SOLUSI, ID_GURU_BAMBANG, INITIAL_GURU);
+
+		expect(hasil.error).toBeNull();
+		expect(hasil.data).not.toBeNull();
+		expect(hasil.data).not.toBe(sumber);
+		expect(hasil.data?.find((grup) => grup.id === ID_SOLUSI)).toMatchObject({
+			guruPembimbingId: ID_GURU_BAMBANG,
+			status: 'Belum Diverifikasi'
+		});
+		expect(sumber.find((grup) => grup.id === ID_SOLUSI)?.guruPembimbingId).toBeNull();
+	});
+
+	test('guru yang sama boleh ditetapkan pada lebih dari satu grup', () => {
+		const sumber = salinData();
+		const pertama = pilihGuruPembimbing(sumber, ID_SOLUSI, ID_GURU_DEWI, INITIAL_GURU);
+		expect(pertama.error).toBeNull();
+
+		const kedua = pilihGuruPembimbing(
+			pertama.data ?? [],
+			ID_TELEKOM,
+			ID_GURU_DEWI,
+			INITIAL_GURU
+		);
+		expect(kedua.error).toBeNull();
+		expect(kedua.data?.find((grup) => grup.id === ID_SOLUSI)?.guruPembimbingId).toBe(ID_GURU_DEWI);
+		expect(kedua.data?.find((grup) => grup.id === ID_TELEKOM)?.guruPembimbingId).toBe(ID_GURU_DEWI);
+	});
+
+	test('mengubah guru pada grup sudah diverifikasi mempertahankan status', () => {
+		const sumber = salinData();
+		const hasil = pilihGuruPembimbing(sumber, ID_DIGITAL, ID_GURU_LESTARI, INITIAL_GURU);
+
+		expect(hasil.error).toBeNull();
+		expect(hasil.data?.find((grup) => grup.id === ID_DIGITAL)).toMatchObject({
+			guruPembimbingId: ID_GURU_LESTARI,
+			status: 'Sudah Diverifikasi'
+		});
+	});
+
+	test('menolak guru kosong, tidak ditemukan, atau tidak sesuai program tanpa mengubah data', () => {
+		const sumber = salinData();
+
+		const kosong = pilihGuruPembimbing(sumber, ID_SOLUSI, '   ', INITIAL_GURU);
+		expect(kosong.data).toBeNull();
+		expect(kosong.error).toBe('Guru pembimbing wajib dipilih.');
+
+		const tidakAda = pilihGuruPembimbing(sumber, ID_SOLUSI, 'guru-tidak-ada', INITIAL_GURU);
+		expect(tidakAda.data).toBeNull();
+		expect(tidakAda.error).toBe('Guru pembimbing tidak ditemukan.');
+
+		const salahProgram = pilihGuruPembimbing(sumber, ID_SOLUSI, ID_GURU_LESTARI, INITIAL_GURU);
+		expect(salahProgram.data).toBeNull();
+		expect(salahProgram.error).toBe('Guru pembimbing tidak sesuai program keahlian.');
+		expect(sumber.find((grup) => grup.id === ID_SOLUSI)?.guruPembimbingId).toBeNull();
+	});
+
+	test('menolak perubahan guru untuk grup yang tidak ditemukan', () => {
+		const hasil = pilihGuruPembimbing(salinData(), 'grup-tidak-ada', ID_GURU_BAMBANG, INITIAL_GURU);
+
+		expect(hasil.data).toBeNull();
+		expect(hasil.error).toBe('Grup PKL tidak ditemukan.');
+	});
+
+	test('validasi guru pembimbing membedakan guru kosong, hilang, dan salah program', () => {
+		expect(
+			validasiGuruPembimbing({ programKeahlian: 'Teknik Komputer dan Jaringan', guruPembimbingId: null }, INITIAL_GURU)
+		).toBe('Guru pembimbing wajib ditetapkan sebelum verifikasi.');
+		expect(
+			validasiGuruPembimbing(
+				{ programKeahlian: 'Teknik Komputer dan Jaringan', guruPembimbingId: 'guru-tidak-ada' },
+				INITIAL_GURU
+			)
+		).toBe('Guru pembimbing tidak ditemukan.');
+		expect(
+			validasiGuruPembimbing(
+				{ programKeahlian: 'Teknik Komputer dan Jaringan', guruPembimbingId: ID_GURU_LESTARI },
+				INITIAL_GURU
+			)
+		).toBe('Guru pembimbing tidak sesuai program keahlian.');
+		expect(
+			validasiGuruPembimbing(
+				{ programKeahlian: 'Teknik Komputer dan Jaringan', guruPembimbingId: ID_GURU_BAMBANG },
+				INITIAL_GURU
+			)
+		).toBeNull();
+	});
+});
+
+describe('verifikasi grup PKL dengan guru pembimbing', () => {
+	test('menolak verifikasi grup yang belum memiliki guru pembimbing', () => {
+		const sumber = salinData();
+		const hasil = verifikasiGrupPkl(sumber, ID_SOLUSI, INITIAL_GURU);
+
+		expect(hasil.data).toBeNull();
+		expect(hasil.error).toBe('Guru pembimbing wajib ditetapkan sebelum verifikasi.');
+		expect(sumber.find((grup) => grup.id === ID_SOLUSI)?.status).toBe('Belum Diverifikasi');
+	});
+
+	test('menolak verifikasi bila guru tidak sesuai program keahlian', () => {
+		const sumber = salinData().map((grup) =>
+			grup.id === ID_SOLUSI ? { ...grup, guruPembimbingId: ID_GURU_LESTARI } : grup
+		);
+		const hasil = verifikasiGrupPkl(sumber, ID_SOLUSI, INITIAL_GURU);
+
+		expect(hasil.data).toBeNull();
+		expect(hasil.error).toBe('Guru pembimbing tidak sesuai program keahlian.');
+	});
+
+	test('memverifikasi grup yang sudah memiliki guru valid tanpa mengubah guru', () => {
+		const sumber = salinData();
+		const hasil = verifikasiGrupPkl(sumber, ID_STUDIO, INITIAL_GURU);
+
+		expect(hasil.error).toBeNull();
+		expect(hasil.data?.find((grup) => grup.id === ID_STUDIO)).toMatchObject({
+			status: 'Sudah Diverifikasi',
+			guruPembimbingId: 'e4b8a1c6-7d3f-4d9e-b2c4-6a8e0f2d4b6c'
+		});
+		expect(sumber.find((grup) => grup.id === ID_STUDIO)?.status).toBe('Belum Diverifikasi');
+	});
+
+	test('berhasil memverifikasi setelah guru ditetapkan terlebih dahulu', () => {
+		const sumber = salinData();
+		const setelahPilih = pilihGuruPembimbing(sumber, ID_SOLUSI, ID_GURU_BAMBANG, INITIAL_GURU);
+		expect(setelahPilih.error).toBeNull();
+
+		const hasil = verifikasiGrupPkl(setelahPilih.data ?? [], ID_SOLUSI, INITIAL_GURU);
+		expect(hasil.error).toBeNull();
+		expect(hasil.data?.find((grup) => grup.id === ID_SOLUSI)).toMatchObject({
+			status: 'Sudah Diverifikasi',
+			guruPembimbingId: ID_GURU_BAMBANG
+		});
+	});
+
+	test('menolak verifikasi untuk grup yang tidak ditemukan', () => {
+		const hasil = verifikasiGrupPkl(salinData(), 'grup-tidak-ada', INITIAL_GURU);
+
+		expect(hasil.data).toBeNull();
+		expect(hasil.error).toBe('Grup PKL tidak ditemukan.');
+	});
+});
+
 describe('hapus grup PKL', () => {
 	test('menghapus grup sudah diverifikasi tanpa mengubah data lain maupun sumber', () => {
 		const sumber = salinData();
@@ -276,20 +449,25 @@ describe('hapus grup PKL', () => {
 });
 
 describe('data dummy grup PKL', () => {
-	test('berisi 8 grup dengan UUID v4 unik dan status campuran', () => {
+	test('berisi 8 grup dengan UUID v4 unik, status campuran, dan satu pengajuan siswa tanpa guru', () => {
 		const polaUuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 		const idUnik = new Set(INITIAL_GRUP_PKL.map((grup) => grup.id));
 		const statusUnik = new Set(INITIAL_GRUP_PKL.map((grup) => grup.status));
+		const grupTanpaGuru = INITIAL_GRUP_PKL.filter((grup) => grup.guruPembimbingId === null);
 
 		expect(INITIAL_GRUP_PKL).toHaveLength(8);
 		expect(idUnik.size).toBe(8);
+		expect(grupTanpaGuru.map((grup) => grup.id)).toEqual([ID_SOLUSI]);
 		for (const grup of INITIAL_GRUP_PKL) {
 			expect(polaUuidV4.test(grup.id)).toBe(true);
 			expect((PROGRAM_KEAHLIAN as readonly string[]).includes(grup.programKeahlian)).toBe(true);
 			expect(grup.anggota.length).toBeGreaterThan(1);
 			expect(grup.anggota).toContain(grup.ketua);
 			expect(INITIAL_MITRA.some((mitra) => mitra.id === grup.mitraId)).toBe(true);
-			expect(INITIAL_GURU.some((guru) => guru.id === grup.guruPembimbingId)).toBe(true);
+			if (grup.guruPembimbingId !== null) {
+				const guru = INITIAL_GURU.find((item) => item.id === grup.guruPembimbingId);
+				expect(guru?.programKeahlian.includes(grup.programKeahlian)).toBe(true);
+			}
 			expect(grup.tanggalMasuk <= grup.tanggalSelesai).toBe(true);
 		}
 		expect(statusUnik.size).toBe(2);

@@ -12,7 +12,7 @@ export type GrupPkl = {
 	tanggalMasuk: string;
 	tanggalSelesai: string;
 	ketua: string;
-	guruPembimbingId: string;
+	guruPembimbingId: string | null;
 };
 
 export type GrupPklRingkasan = {
@@ -90,4 +90,10 @@ export type GrupPklFormResult = {
 export type DialogState =
 	| { type: 'tutup' }
 	| { type: 'buat' }
+	| { type: 'guru'; grupId: string; mode: 'pilih' | 'verifikasi'; pesan?: string }
 	| { type: 'hapus'; grup: GrupPkl };
+
+export type HasilPerubahanGrup = {
+	data: GrupPkl[] | null;
+	error: string | null;
+};

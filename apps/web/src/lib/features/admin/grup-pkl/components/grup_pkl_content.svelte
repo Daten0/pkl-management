@@ -20,10 +20,13 @@
 		filterGrupPkl,
 		hapusGrup,
 		hitungRingkasanGrupPkl,
-		ubahStatusGrup
+		pilihGuruPembimbing,
+		ubahStatusGrup,
+		verifikasiGrupPkl
 	} from '../utils/grup_pkl.ts';
 	import GrupPklCreateDialog from './grup_pkl_create_dialog.svelte';
 	import GrupPklDeleteDialog from './grup_pkl_delete_dialog.svelte';
+	import GrupPklGuruDialog from './grup_pkl_guru_dialog.svelte';
 	import GrupPklRingkasan from './grup_pkl_ringkasan.svelte';
 	import GrupPklTable from './grup_pkl_table.svelte';
 	import GrupPklToolbar from './grup_pkl_toolbar.svelte';
@@ -36,6 +39,13 @@
 	let statusFilter = $state<FilterStatus>(SEMUA_STATUS);
 	let currentPage = $state(1);
 	let dialog = $state<DialogState>({ type: 'tutup' });
+	let guruDialogGrup = $derived.by(() => {
+		const dialogSaatIni = dialog;
+		if (dialogSaatIni.type !== 'guru') return null;
+		return grupList.find((grup) => grup.id === dialogSaatIni.grupId) ?? null;
+	});
+	let guruDialogMode = $derived(dialog.type === 'guru' ? dialog.mode : 'pilih');
+	let guruDialogPesan = $derived(dialog.type === 'guru' ? (dialog.pesan ?? '') : '');
 
 	let filteredGrup = $derived(filterGrupPkl(grupList, query, programFilter, statusFilter));
 	let totalItems = $derived(filteredGrup.length);
@@ -84,8 +94,38 @@
 		window.location.assign(`/admin/grup-pkl/${grup.id}`);
 	}
 
+	function handlePilihGuru(grup: GrupPkl) {
+		dialog = { type: 'guru', grupId: grup.id, mode: 'pilih' };
+	}
+
 	function handleVerifikasi(grup: GrupPkl) {
-		grupList = ubahStatusGrup(grupList, grup.id, 'Sudah Diverifikasi');
+		const hasil = verifikasiGrupPkl(grupList, grup.id, INITIAL_GURU);
+		if (hasil.data) {
+			grupList = hasil.data;
+			return;
+		}
+
+		if (hasil.error === 'Grup PKL tidak ditemukan.') return;
+
+		dialog = {
+			type: 'guru',
+			grupId: grup.id,
+			mode: 'verifikasi',
+			pesan: hasil.error ?? undefined
+		};
+	}
+
+	function handleConfirmGuru(guruId: string): string | null {
+		if (dialog.type !== 'guru') return 'Dialog guru pembimbing tidak aktif.';
+
+		const hasil = pilihGuruPembimbing(grupList, dialog.grupId, guruId, INITIAL_GURU);
+		if (!hasil.data) {
+			return hasil.error ?? 'Guru pembimbing gagal disimpan.';
+		}
+
+		grupList = hasil.data;
+		dialog = { type: 'tutup' };
+		return null;
 	}
 
 	function handleBatalVerifikasi(grup: GrupPkl) {
@@ -150,6 +190,7 @@
 		<GrupPklTable
 			rows={pagedGrup}
 			allRows={filteredGrup}
+			guruList={INITIAL_GURU}
 			hasAnyData={grupList.length > 0}
 			{totalItems}
 			{halamanAktif}
@@ -158,6 +199,7 @@
 			{akhirBaris}
 			onPageChange={handlePageChange}
 			onDetail={handleDetail}
+			onPilihGuru={handlePilihGuru}
 			onVerifikasi={handleVerifikasi}
 			onBatalVerifikasi={handleBatalVerifikasi}
 			onDelete={handleOpenDelete}
@@ -171,6 +213,16 @@
 		siswaList={INITIAL_SISWA}
 		guruList={INITIAL_GURU}
 		onConfirm={handleConfirmCreate}
+		onClose={handleCloseDialog}
+	/>
+
+	<GrupPklGuruDialog
+		open={Boolean(guruDialogGrup)}
+		grup={guruDialogGrup}
+		guruList={INITIAL_GURU}
+		mode={guruDialogMode}
+		pesan={guruDialogPesan}
+		onConfirm={handleConfirmGuru}
 		onClose={handleCloseDialog}
 	/>
 

@@ -4,6 +4,14 @@ export enum MemberStatus {
 	Ditolak = 'Ditolak'
 }
 
+export type StatusPengajuan = 'Belum Dikirim' | 'Pending' | 'Diverifikasi' | 'Dibatalkan';
+
+export type GuruPembimbing = {
+	nama: string;
+	nip: string;
+	phone: string;
+};
+
 export type Student = {
 	nisn: string;
 	nama: string;

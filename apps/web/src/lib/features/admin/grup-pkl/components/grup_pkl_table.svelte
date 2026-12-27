@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { MAX_PAGE_BUTTONS } from '../constants.ts';
-	import type { GrupPkl, StatusGrup } from '../types.ts';
+	import type { GrupPkl, OpsiGuruGrup, StatusGrup } from '../types.ts';
+	import { cariGuruPembimbing } from '../utils/grup_pkl.ts';
 	import GrupPklActionMenu from './grup_pkl_action_menu.svelte';
 
 	let {
 		rows,
 		allRows,
+		guruList,
 		hasAnyData,
 		totalItems,
 		halamanAktif,
@@ -14,6 +16,7 @@
 		akhirBaris,
 		onPageChange,
 		onDetail,
+		onPilihGuru,
 		onVerifikasi,
 		onBatalVerifikasi,
 		onDelete,
@@ -21,6 +24,7 @@
 	}: {
 		rows: GrupPkl[];
 		allRows: GrupPkl[];
+		guruList: readonly OpsiGuruGrup[];
 		hasAnyData: boolean;
 		totalItems: number;
 		halamanAktif: number;
@@ -29,6 +33,7 @@
 		akhirBaris: number;
 		onPageChange: (page: number) => void;
 		onDetail: (grup: GrupPkl) => void;
+		onPilihGuru: (grup: GrupPkl) => void;
 		onVerifikasi: (grup: GrupPkl) => void;
 		onBatalVerifikasi: (grup: GrupPkl) => void;
 		onDelete: (grup: GrupPkl) => void;
@@ -72,6 +77,11 @@
 		onDetail(grup);
 	}
 
+	function handlePilihGuru(grup: GrupPkl) {
+		openMenuKey = null;
+		onPilihGuru(grup);
+	}
+
 	function handleVerifikasi(grup: GrupPkl) {
 		openMenuKey = null;
 		onVerifikasi(grup);
@@ -97,6 +107,19 @@
 	>
 		{status}
 	</span>
+{/snippet}
+
+{#snippet guruBadge(grup: GrupPkl)}
+	{@const guru = cariGuruPembimbing(grup, guruList)}
+	{#if guru}
+		<span class="inline-block break-words text-sm text-[#6f4e37]">{guru.nama}</span>
+	{:else}
+		<span
+			class="inline-flex w-fit max-w-full items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700"
+		>
+			Belum ditetapkan
+		</span>
+	{/if}
 {/snippet}
 
 {#if rows.length === 0}
@@ -144,6 +167,10 @@
 						<dd class="mt-0.5 break-words text-sm text-[#6f4e37]">{grup.programKeahlian}</dd>
 					</div>
 					<div class="min-w-0">
+						<dt class="text-xs text-[#6f4e37]/70">Guru Pembimbing</dt>
+						<dd class="mt-0.5">{@render guruBadge(grup)}</dd>
+					</div>
+					<div class="min-w-0">
 						<dt class="text-xs text-[#6f4e37]/70">Anggota</dt>
 						<dd class="mt-0.5 break-words text-sm text-[#6f4e37]">{grup.anggota.join(', ')}</dd>
 					</div>
@@ -156,6 +183,7 @@
 						onOpen={() => handleOpenMenu(menuKey)}
 						onClose={() => handleCloseMenu(menuKey)}
 						onDetail={() => handleDetail(grup)}
+						onPilihGuru={() => handlePilihGuru(grup)}
 						onVerifikasi={() => handleVerifikasi(grup)}
 						onBatalVerifikasi={() => handleBatalVerifikasi(grup)}
 						onDelete={() => handleDelete(grup)}
@@ -166,13 +194,14 @@
 	</div>
 
 	<div class="hidden overflow-x-auto rounded-lg border border-[#e6d9cc] lg:block print:hidden">
-		<table class="w-full min-w-[920px] text-left text-sm text-[#6f4e37]">
+		<table class="w-full min-w-[1120px] text-left text-sm text-[#6f4e37]">
 			<caption class="sr-only">Daftar grup PKL</caption>
 			<thead class="bg-[#f4ebe1] text-[#6f4e37]">
 				<tr>
 					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">ID Kelompok</th>
 					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Nama Lokasi PKL</th>
 					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Program Keahlian</th>
+					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Guru Pembimbing</th>
 					<th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Status</th>
 					<th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">Aksi</th>
 				</tr>
@@ -186,6 +215,7 @@
 						</td>
 						<td class="min-w-[200px] px-4 py-3 font-medium text-[#6f4e37]">{grup.namaLokasiPkl}</td>
 						<td class="min-w-[180px] px-4 py-3">{grup.programKeahlian}</td>
+						<td class="min-w-[190px] px-4 py-3">{@render guruBadge(grup)}</td>
 						<td class="min-w-[150px] px-4 py-3">{@render statusBadge(grup.status)}</td>
 						<td class="px-4 py-3 text-center">
 							<GrupPklActionMenu
@@ -194,6 +224,7 @@
 								onOpen={() => handleOpenMenu(menuKey)}
 								onClose={() => handleCloseMenu(menuKey)}
 								onDetail={() => handleDetail(grup)}
+								onPilihGuru={() => handlePilihGuru(grup)}
 								onVerifikasi={() => handleVerifikasi(grup)}
 								onBatalVerifikasi={() => handleBatalVerifikasi(grup)}
 								onDelete={() => handleDelete(grup)}
@@ -285,6 +316,7 @@
 				<th scope="col" class="px-4 py-3 font-semibold">ID Kelompok</th>
 				<th scope="col" class="px-4 py-3 font-semibold">Nama Lokasi PKL</th>
 				<th scope="col" class="px-4 py-3 font-semibold">Program Keahlian</th>
+				<th scope="col" class="px-4 py-3 font-semibold">Guru Pembimbing</th>
 				<th scope="col" class="px-4 py-3 font-semibold">Status</th>
 			</tr>
 		</thead>
@@ -294,6 +326,7 @@
 					<td class="px-4 py-3 font-mono text-xs break-all">{grup.id}</td>
 					<td class="px-4 py-3 font-medium text-[#6f4e37]">{grup.namaLokasiPkl}</td>
 					<td class="px-4 py-3">{grup.programKeahlian}</td>
+					<td class="px-4 py-3">{cariGuruPembimbing(grup, guruList)?.nama ?? 'Belum ditetapkan'}</td>
 					<td class="px-4 py-3">{grup.status}</td>
 				</tr>
 			{/each}

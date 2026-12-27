@@ -42,7 +42,7 @@ export const INITIAL_GRUP_PKL: readonly GrupPkl[] = [
 		tanggalMasuk: '2026-07-01',
 		tanggalSelesai: '2026-12-31',
 		ketua: 'Rizky Ramadhan Saputra',
-		guruPembimbingId: 'c1e5a9d3-7b2f-4d4a-9e6b-5c7f1d3b5a8e'
+		guruPembimbingId: null
 	},
 	{
 		id: '25e5ac4a-a5b3-4e15-8eb8-f0718717821a',

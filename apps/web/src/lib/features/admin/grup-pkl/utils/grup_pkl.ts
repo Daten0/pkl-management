@@ -9,7 +9,9 @@ import type {
 	GrupPklFormResult,
 	GrupPklFormValues,
 	GrupPklRingkasan,
+	HasilPerubahanGrup,
 	OpsiGrupPkl,
+	OpsiGuruGrup,
 	OpsiPencarianGrup,
 	OpsiTurunanGrup,
 	StatusGrup
@@ -69,6 +71,88 @@ export function ubahStatusGrup(
 	return grupList.map((grup) => (grup.id === id ? { ...grup, status } : grup));
 }
 
+export function cariGuruPembimbing(
+	grup: Pick<GrupPkl, 'guruPembimbingId'>,
+	guruList: readonly OpsiGuruGrup[]
+): OpsiGuruGrup | null {
+	if (!grup.guruPembimbingId) return null;
+	return guruList.find((guru) => guru.id === grup.guruPembimbingId) ?? null;
+}
+
+export function validasiGuruPembimbing(
+	grup: Pick<GrupPkl, 'programKeahlian' | 'guruPembimbingId'>,
+	guruList: readonly OpsiGuruGrup[]
+): string | null {
+	if (!grup.guruPembimbingId) {
+		return 'Guru pembimbing wajib ditetapkan sebelum verifikasi.';
+	}
+
+	const guru = guruList.find((item) => item.id === grup.guruPembimbingId);
+	if (!guru) {
+		return 'Guru pembimbing tidak ditemukan.';
+	}
+
+	if (!guru.programKeahlian.includes(grup.programKeahlian)) {
+		return 'Guru pembimbing tidak sesuai program keahlian.';
+	}
+
+	return null;
+}
+
+export function pilihGuruPembimbing(
+	grupList: readonly GrupPkl[],
+	id: string,
+	guruId: string,
+	guruList: readonly OpsiGuruGrup[]
+): HasilPerubahanGrup {
+	const grup = grupList.find((item) => item.id === id);
+	if (!grup) {
+		return { data: null, error: 'Grup PKL tidak ditemukan.' };
+	}
+
+	const idGuru = guruId.trim();
+	if (!idGuru) {
+		return { data: null, error: 'Guru pembimbing wajib dipilih.' };
+	}
+
+	const guru = guruList.find((item) => item.id === idGuru);
+	if (!guru) {
+		return { data: null, error: 'Guru pembimbing tidak ditemukan.' };
+	}
+
+	if (!guru.programKeahlian.includes(grup.programKeahlian)) {
+		return { data: null, error: 'Guru pembimbing tidak sesuai program keahlian.' };
+	}
+
+	return {
+		data: grupList.map((item) =>
+			item.id === id ? { ...item, guruPembimbingId: guru.id } : item
+		),
+		error: null
+	};
+}
+
+export function verifikasiGrupPkl(
+	grupList: readonly GrupPkl[],
+	id: string,
+	guruList: readonly OpsiGuruGrup[]
+): HasilPerubahanGrup {
+	const grup = grupList.find((item) => item.id === id);
+	if (!grup) {
+		return { data: null, error: 'Grup PKL tidak ditemukan.' };
+	}
+
+	const errorGuru = validasiGuruPembimbing(grup, guruList);
+	if (errorGuru) {
+		return { data: null, error: errorGuru };
+	}
+
+	return {
+		data: ubahStatusGrup(grupList, id, 'Sudah Diverifikasi'),
+		error: null
+	};
+}
+
 export function hapusGrup(grupList: readonly GrupPkl[], id: string): GrupPkl[] {
 	return grupList.filter((grup) => grup.id !== id);
 }
@@ -85,6 +169,13 @@ export function createGrupPklFormValues(): GrupPklFormValues {
 	};
 }
 
+export function saringGuruUntukProgram(
+	program: ProgramKeahlian,
+	guruList: readonly OpsiGuruGrup[]
+): OpsiGuruGrup[] {
+	return guruList.filter((guru) => guru.programKeahlian.includes(program));
+}
+
 export function saringOpsiGrupPerProgram(
 	opsi: OpsiGrupPkl,
 	program: ProgramKeahlian | ''
@@ -96,7 +187,7 @@ export function saringOpsiGrupPerProgram(
 	return {
 		mitraList: opsi.mitraList.filter((mitra) => mitra.programKeahlian === program),
 		siswaList: opsi.siswaList.filter((siswa) => siswa.programKeahlian === program),
-		guruList: opsi.guruList.filter((guru) => guru.programKeahlian.includes(program))
+		guruList: saringGuruUntukProgram(program, opsi.guruList)
 	};
 }
 
