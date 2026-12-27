@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { GrupPkl } from '../types.ts';
+	import { bisaMengubahGrup } from '../utils/grup_pkl.ts';
 
 	let {
 		grup,
@@ -10,7 +11,6 @@
 		onDetail,
 		onPilihGuru,
 		onVerifikasi,
-		onBatalVerifikasi,
 		onDelete
 	}: {
 		grup: GrupPkl;
@@ -20,7 +20,6 @@
 		onDetail: () => void;
 		onPilihGuru: () => void;
 		onVerifikasi: () => void;
-		onBatalVerifikasi: () => void;
 		onDelete: () => void;
 	} = $props();
 
@@ -178,11 +177,6 @@
 		onVerifikasi();
 	}
 
-	function selectBatalVerifikasi() {
-		onClose();
-		onBatalVerifikasi();
-	}
-
 	function selectDelete() {
 		onClose();
 		onDelete();
@@ -197,7 +191,7 @@
 	aria-haspopup="menu"
 	aria-expanded={open}
 	aria-controls={open ? menuId : undefined}
-	aria-label={`Aksi untuk ${grup.namaLokasiPkl}`}
+	aria-label={`Aksi untuk grup PKL ${grup.id}`}
 	class="inline-flex h-11 min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-[#e6d9cc] bg-white px-3 text-sm font-medium text-[#6f4e37] transition-colors hover:bg-[#f4ebe1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
 >
 	Aksi
@@ -211,7 +205,7 @@
 		bind:this={menuEl}
 		id={menuId}
 		role="menu"
-		aria-label={`Aksi untuk ${grup.namaLokasiPkl}`}
+		aria-label={`Aksi untuk grup PKL ${grup.id}`}
 		style:top={`${position.top}px`}
 		style:left={`${position.left}px`}
 		class="fixed z-[60] w-60 rounded-lg border border-[#e6d9cc] bg-white p-1 shadow-lg"
@@ -239,24 +233,24 @@
 			Detail Grup
 		</button>
 
-		<button
-			type="button"
-			role="menuitem"
-			onclick={selectPilihGuru}
-			class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-[#6f4e37] transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
-		>
-			<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-				/>
-			</svg>
-			{grup.guruPembimbingId ? 'Ubah Guru Pembimbing' : 'Pilih Guru Pembimbing'}
-		</button>
+		{#if bisaMengubahGrup(grup)}
+			<button
+				type="button"
+				role="menuitem"
+				onclick={selectPilihGuru}
+				class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-[#6f4e37] transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
+			>
+				<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+					/>
+				</svg>
+				{grup.guruPembimbingId ? 'Ubah Guru Pembimbing' : 'Pilih Guru Pembimbing'}
+			</button>
 
-		{#if grup.status === 'Belum Diverifikasi'}
 			<button
 				type="button"
 				role="menuitem"
@@ -272,23 +266,6 @@
 					/>
 				</svg>
 				Verifikasi
-			</button>
-		{:else}
-			<button
-				type="button"
-				role="menuitem"
-				onclick={selectBatalVerifikasi}
-				class="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-[#6f4e37] transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
-			>
-				<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-					/>
-				</svg>
-				Batal Verifikasi
 			</button>
 		{/if}
 

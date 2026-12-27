@@ -1,22 +1,24 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { GrupPkl, OpsiGuruGrup } from '../types.ts';
-	import { cariGuruPembimbing, saringGuruUntukProgram } from '../utils/grup_pkl.ts';
+	import type { GrupPkl, OpsiGuruGrup, OpsiMitraGrup } from '../types.ts';
+	import {
+		cariGuruPembimbing,
+		cariMitraGrup,
+		saringGuruUntukProgram
+	} from '../utils/grup_pkl.ts';
 
 	let {
 		open,
 		grup,
+		mitraList,
 		guruList,
-		mode,
-		pesan = '',
 		onConfirm,
 		onClose
 	}: {
 		open: boolean;
 		grup: GrupPkl | null;
+		mitraList: readonly OpsiMitraGrup[];
 		guruList: readonly OpsiGuruGrup[];
-		mode: 'pilih' | 'verifikasi';
-		pesan?: string;
 		onConfirm: (guruId: string) => string | null;
 		onClose: () => void;
 	} = $props();
@@ -30,15 +32,9 @@
 		grup ? saringGuruUntukProgram(grup.programKeahlian, guruList) : []
 	);
 	let guruSaatIni = $derived(grup ? cariGuruPembimbing(grup, guruList) : null);
-	let judul = $derived.by(() => {
-		if (mode === 'verifikasi') return 'Tetapkan Guru Pembimbing';
-		return guruSaatIni ? 'Ubah Guru Pembimbing' : 'Pilih Guru Pembimbing';
-	});
-	let pesanKonteks = $derived(
-		pesan ||
-			(mode === 'verifikasi'
-				? 'Guru pembimbing wajib ditetapkan sebelum grup ini dapat diverifikasi.'
-				: '')
+	let mitraSaatIni = $derived(grup ? cariMitraGrup(grup, mitraList) : null);
+	let judul = $derived(
+		guruSaatIni ? 'Ubah Guru Pembimbing' : 'Pilih Guru Pembimbing'
 	);
 
 	$effect(() => {
@@ -116,24 +112,12 @@
 
 		<form onsubmit={handleSubmit} novalidate class="flex min-h-0 flex-1 flex-col">
 			<div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-				{#if pesanKonteks}
-					<p
-						class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-[#6f4e37]/80"
-						role="status"
-					>
-						{pesanKonteks}
-						{#if mode === 'verifikasi'}
-							Setelah guru disimpan, lakukan verifikasi melalui menu Aksi.
-						{/if}
-					</p>
-				{/if}
-
 				<div class="rounded-lg border border-[#e6d9cc] bg-slate-50 p-3 sm:p-4">
 					<dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<div class="min-w-0 sm:col-span-2">
 							<dt class="text-xs text-[#6f4e37]/70">Lokasi PKL</dt>
 							<dd class="mt-0.5 break-words text-sm font-medium text-[#6f4e37]">
-								{grup?.namaLokasiPkl ?? '-'}
+								{mitraSaatIni?.nama ?? '-'}
 							</dd>
 						</div>
 						<div class="min-w-0">
@@ -189,7 +173,7 @@
 								Belum ada guru dengan program keahlian {grup?.programKeahlian ?? ''}.
 							{:else}
 								Hanya guru dengan program keahlian {grup?.programKeahlian ?? ''} yang dapat
-								dipilih. Perubahan guru tidak mengubah status verifikasi grup.
+								dipilih. Perubahan guru hanya dapat dilakukan sebelum grup diverifikasi.
 							{/if}
 						</p>
 					{/if}

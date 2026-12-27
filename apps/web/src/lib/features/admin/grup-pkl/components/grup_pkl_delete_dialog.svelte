@@ -1,17 +1,24 @@
 <script lang="ts">
-	import type { GrupPkl } from '../types.ts';
+	import type { GrupPkl, OpsiMitraGrup } from '../types.ts';
+	import { cariMitraGrup } from '../utils/grup_pkl.ts';
 
 	let {
 		open,
 		grup,
+		mitraList,
 		onConfirm,
 		onClose
 	}: {
 		open: boolean;
 		grup: GrupPkl | null;
+		mitraList: readonly OpsiMitraGrup[];
 		onConfirm: () => void;
 		onClose: () => void;
 	} = $props();
+
+	let namaLokasi = $derived(
+		grup ? (cariMitraGrup(grup, mitraList)?.nama ?? 'Belum ditetapkan') : ''
+	);
 
 	let dialogEl = $state<HTMLDialogElement>();
 	let batalButtonEl = $state<HTMLButtonElement>();
@@ -49,7 +56,7 @@
 		<div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
 			<p class="text-sm text-[#6f4e37]/80">
 				Apakah Anda yakin ingin menghapus grup PKL di
-				<span class="font-semibold text-[#6f4e37]">{grup?.namaLokasiPkl}</span> dengan ID
+				<span class="font-semibold text-[#6f4e37]">{namaLokasi}</span> dengan ID
 				<span class="font-mono font-semibold break-all text-[#6f4e37]">{grup?.id}</span>? Tindakan
 				ini tidak dapat dibatalkan.
 			</p>

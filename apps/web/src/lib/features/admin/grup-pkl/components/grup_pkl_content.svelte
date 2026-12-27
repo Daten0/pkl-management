@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { INITIAL_GURU } from '#lib/features/admin/akun-guru/index.ts';
-	import { INITIAL_SISWA } from '#lib/features/admin/akun-siswa/index.ts';
-	import { INITIAL_MITRA } from '#lib/features/admin/mitra-lokasi/index.ts';
+	import { goto } from '$app/navigation';
+	import { PAGE_SIZE, SEMUA_PROGRAM, SEMUA_STATUS } from '../constants.ts';
 	import {
-		INITIAL_GRUP_PKL,
-		PAGE_SIZE,
-		SEMUA_PROGRAM,
-		SEMUA_STATUS
-	} from '../constants.ts';
+		OPSI_GRUP_PKL,
+		grupPklStore,
+		hapusGrupPkl,
+		pilihGuruPembimbing,
+		tambahGrupPkl,
+		verifikasiGrupPkl
+	} from '../stores/grup_pkl.svelte.ts';
 	import type {
 		BuatGrupPklInput,
 		DialogState,
@@ -16,13 +17,9 @@
 		GrupPkl
 	} from '../types.ts';
 	import {
-		buatGrupPkl,
+		bisaMengubahGrup,
 		filterGrupPkl,
-		hapusGrup,
-		hitungRingkasanGrupPkl,
-		pilihGuruPembimbing,
-		ubahStatusGrup,
-		verifikasiGrupPkl
+		hitungRingkasanGrupPkl
 	} from '../utils/grup_pkl.ts';
 	import GrupPklCreateDialog from './grup_pkl_create_dialog.svelte';
 	import GrupPklDeleteDialog from './grup_pkl_delete_dialog.svelte';
@@ -30,10 +27,9 @@
 	import GrupPklRingkasan from './grup_pkl_ringkasan.svelte';
 	import GrupPklTable from './grup_pkl_table.svelte';
 	import GrupPklToolbar from './grup_pkl_toolbar.svelte';
+	import GrupPklVerifikasiDialog from './grup_pkl_verifikasi_dialog.svelte';
 
-	let grupList = $state<GrupPkl[]>(
-		INITIAL_GRUP_PKL.map((grup) => ({ ...grup, anggota: [...grup.anggota] }))
-	);
+	let grupList = $derived(grupPklStore.daftar);
 	let query = $state('');
 	let programFilter = $state<FilterProgram>(SEMUA_PROGRAM);
 	let statusFilter = $state<FilterStatus>(SEMUA_STATUS);
@@ -44,10 +40,15 @@
 		if (dialogSaatIni.type !== 'guru') return null;
 		return grupList.find((grup) => grup.id === dialogSaatIni.grupId) ?? null;
 	});
-	let guruDialogMode = $derived(dialog.type === 'guru' ? dialog.mode : 'pilih');
-	let guruDialogPesan = $derived(dialog.type === 'guru' ? (dialog.pesan ?? '') : '');
+	let verifikasiDialogGrup = $derived.by(() => {
+		const dialogSaatIni = dialog;
+		if (dialogSaatIni.type !== 'verifikasi') return null;
+		return grupList.find((grup) => grup.id === dialogSaatIni.grupId) ?? null;
+	});
 
-	let filteredGrup = $derived(filterGrupPkl(grupList, query, programFilter, statusFilter));
+	let filteredGrup = $derived(
+		filterGrupPkl(grupList, query, programFilter, statusFilter, OPSI_GRUP_PKL.siswaList)
+	);
 	let totalItems = $derived(filteredGrup.length);
 	let totalPages = $derived(Math.max(1, Math.ceil(totalItems / PAGE_SIZE)));
 	let halamanAktif = $derived(Math.min(Math.max(currentPage, 1), totalPages));
@@ -91,45 +92,41 @@
 	}
 
 	function handleDetail(grup: GrupPkl) {
-		window.location.assign(`/admin/grup-pkl/${grup.id}`);
+		void goto(`/admin/grup-pkl/${grup.id}`);
 	}
 
 	function handlePilihGuru(grup: GrupPkl) {
-		dialog = { type: 'guru', grupId: grup.id, mode: 'pilih' };
+		if (!bisaMengubahGrup(grup)) return;
+		dialog = { type: 'guru', grupId: grup.id };
 	}
 
 	function handleVerifikasi(grup: GrupPkl) {
-		const hasil = verifikasiGrupPkl(grupList, grup.id, INITIAL_GURU);
-		if (hasil.data) {
-			grupList = hasil.data;
-			return;
-		}
-
-		if (hasil.error === 'Grup PKL tidak ditemukan.') return;
-
-		dialog = {
-			type: 'guru',
-			grupId: grup.id,
-			mode: 'verifikasi',
-			pesan: hasil.error ?? undefined
-		};
+		if (!bisaMengubahGrup(grup)) return;
+		dialog = { type: 'verifikasi', grupId: grup.id };
 	}
 
 	function handleConfirmGuru(guruId: string): string | null {
 		if (dialog.type !== 'guru') return 'Dialog guru pembimbing tidak aktif.';
 
-		const hasil = pilihGuruPembimbing(grupList, dialog.grupId, guruId, INITIAL_GURU);
+		const hasil = pilihGuruPembimbing(dialog.grupId, guruId);
 		if (!hasil.data) {
 			return hasil.error ?? 'Guru pembimbing gagal disimpan.';
 		}
 
-		grupList = hasil.data;
 		dialog = { type: 'tutup' };
 		return null;
 	}
 
-	function handleBatalVerifikasi(grup: GrupPkl) {
-		grupList = ubahStatusGrup(grupList, grup.id, 'Belum Diverifikasi');
+	function handleConfirmVerifikasi(): string | null {
+		if (dialog.type !== 'verifikasi') return 'Dialog verifikasi tidak aktif.';
+
+		const hasil = verifikasiGrupPkl(dialog.grupId);
+		if (!hasil.data) {
+			return hasil.error ?? 'Verifikasi grup PKL gagal.';
+		}
+
+		dialog = { type: 'tutup' };
+		return null;
 	}
 
 	function handleOpenCreate() {
@@ -137,12 +134,7 @@
 	}
 
 	function handleConfirmCreate(input: BuatGrupPklInput) {
-		const grupBaru = buatGrupPkl(input, {
-			mitraList: INITIAL_MITRA,
-			siswaList: INITIAL_SISWA,
-			guruList: INITIAL_GURU
-		});
-		grupList = [grupBaru, ...grupList];
+		tambahGrupPkl(input);
 		handleResetFilter();
 		dialog = { type: 'tutup' };
 	}
@@ -158,7 +150,7 @@
 	function handleConfirmDelete() {
 		if (dialog.type !== 'hapus') return;
 
-		grupList = hapusGrup(grupList, dialog.grup.id);
+		hapusGrupPkl(dialog.grup.id);
 		dialog = { type: 'tutup' };
 	}
 </script>
@@ -190,7 +182,9 @@
 		<GrupPklTable
 			rows={pagedGrup}
 			allRows={filteredGrup}
-			guruList={INITIAL_GURU}
+			mitraList={OPSI_GRUP_PKL.mitraList}
+			siswaList={OPSI_GRUP_PKL.siswaList}
+			guruList={OPSI_GRUP_PKL.guruList}
 			hasAnyData={grupList.length > 0}
 			{totalItems}
 			{halamanAktif}
@@ -201,7 +195,6 @@
 			onDetail={handleDetail}
 			onPilihGuru={handlePilihGuru}
 			onVerifikasi={handleVerifikasi}
-			onBatalVerifikasi={handleBatalVerifikasi}
 			onDelete={handleOpenDelete}
 			onResetFilter={handleResetFilter}
 		/>
@@ -209,9 +202,9 @@
 
 	<GrupPklCreateDialog
 		open={dialog.type === 'buat'}
-		mitraList={INITIAL_MITRA}
-		siswaList={INITIAL_SISWA}
-		guruList={INITIAL_GURU}
+		mitraList={OPSI_GRUP_PKL.mitraList}
+		siswaList={OPSI_GRUP_PKL.siswaList}
+		guruList={OPSI_GRUP_PKL.guruList}
 		onConfirm={handleConfirmCreate}
 		onClose={handleCloseDialog}
 	/>
@@ -219,16 +212,26 @@
 	<GrupPklGuruDialog
 		open={Boolean(guruDialogGrup)}
 		grup={guruDialogGrup}
-		guruList={INITIAL_GURU}
-		mode={guruDialogMode}
-		pesan={guruDialogPesan}
+		mitraList={OPSI_GRUP_PKL.mitraList}
+		guruList={OPSI_GRUP_PKL.guruList}
 		onConfirm={handleConfirmGuru}
+		onClose={handleCloseDialog}
+	/>
+
+	<GrupPklVerifikasiDialog
+		open={Boolean(verifikasiDialogGrup)}
+		grup={verifikasiDialogGrup}
+		mitraList={OPSI_GRUP_PKL.mitraList}
+		siswaList={OPSI_GRUP_PKL.siswaList}
+		guruList={OPSI_GRUP_PKL.guruList}
+		onConfirm={handleConfirmVerifikasi}
 		onClose={handleCloseDialog}
 	/>
 
 	<GrupPklDeleteDialog
 		open={dialog.type === 'hapus'}
 		grup={dialog.type === 'hapus' ? dialog.grup : null}
+		mitraList={OPSI_GRUP_PKL.mitraList}
 		onConfirm={handleConfirmDelete}
 		onClose={handleCloseDialog}
 	/>

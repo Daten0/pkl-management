@@ -12,10 +12,28 @@ import type {
 	HasilPerubahanGrup,
 	OpsiGrupPkl,
 	OpsiGuruGrup,
+	OpsiMitraGrup,
 	OpsiPencarianGrup,
-	OpsiTurunanGrup,
-	StatusGrup
+	OpsiSiswaGrup,
+	OpsiTurunanGrup
 } from '../types.ts';
+
+const NAMA_BULAN = [
+	'Januari',
+	'Februari',
+	'Maret',
+	'April',
+	'Mei',
+	'Juni',
+	'Juli',
+	'Agustus',
+	'September',
+	'Oktober',
+	'November',
+	'Desember'
+] as const;
+
+export const ERROR_GRUP_TERKUNCI = 'Grup PKL yang sudah diverifikasi tidak dapat diubah.';
 
 export function hitungRingkasanGrupPkl(grupList: readonly GrupPkl[]): GrupPklRingkasan {
 	let sudahDiverifikasi = 0;
@@ -37,9 +55,11 @@ export function filterGrupPkl(
 	grupList: readonly GrupPkl[],
 	query: string,
 	program: FilterProgram,
-	status: FilterStatus
+	status: FilterStatus,
+	siswaList: readonly OpsiSiswaGrup[]
 ): GrupPkl[] {
 	const normalizedQuery = query.trim().toLowerCase();
+	const siswaById = new Map(siswaList.map((siswa) => [siswa.id, siswa]));
 
 	return grupList.filter((grup) => {
 		if (program !== SEMUA_PROGRAM && grup.programKeahlian !== program) {
@@ -55,28 +75,145 @@ export function filterGrupPkl(
 		}
 
 		const cocokId = grup.id.toLowerCase().includes(normalizedQuery);
-		const cocokAnggota = grup.anggota.some((nama) =>
-			nama.toLowerCase().includes(normalizedQuery)
+		const cocokAnggota = grup.anggotaIds.some((id) =>
+			(siswaById.get(id)?.nama ?? '').toLowerCase().includes(normalizedQuery)
 		);
 
 		return cocokId || cocokAnggota;
 	});
 }
 
-export function ubahStatusGrup(
+export function cariGrupPklById(
 	grupList: readonly GrupPkl[],
-	id: string,
-	status: StatusGrup
-): GrupPkl[] {
-	return grupList.map((grup) => (grup.id === id ? { ...grup, status } : grup));
+	id: string
+): GrupPkl | undefined {
+	return grupList.find((grup) => grup.id === id);
 }
 
-export function cariGuruPembimbing(
+export function cariMitraGrup<T extends OpsiMitraGrup>(
+	grup: Pick<GrupPkl, 'mitraId'>,
+	mitraList: readonly T[]
+): T | null {
+	return mitraList.find((mitra) => mitra.id === grup.mitraId) ?? null;
+}
+
+export function cariAnggotaGrup<T extends OpsiSiswaGrup>(
+	grup: Pick<GrupPkl, 'anggotaIds'>,
+	siswaList: readonly T[]
+): T[] {
+	const siswaById = new Map(siswaList.map((siswa) => [siswa.id, siswa]));
+
+	return grup.anggotaIds
+		.map((id) => siswaById.get(id))
+		.filter((siswa): siswa is T => siswa !== undefined);
+}
+
+export function cariKetuaGrup<T extends OpsiSiswaGrup>(
+	grup: Pick<GrupPkl, 'ketuaId'>,
+	siswaList: readonly T[]
+): T | null {
+	return siswaList.find((siswa) => siswa.id === grup.ketuaId) ?? null;
+}
+
+export function cariGuruPembimbing<T extends OpsiGuruGrup>(
 	grup: Pick<GrupPkl, 'guruPembimbingId'>,
-	guruList: readonly OpsiGuruGrup[]
-): OpsiGuruGrup | null {
+	guruList: readonly T[]
+): T | null {
 	if (!grup.guruPembimbingId) return null;
 	return guruList.find((guru) => guru.id === grup.guruPembimbingId) ?? null;
+}
+
+export function formatPeriodeGrup(
+	grup: Pick<GrupPkl, 'tanggalMasuk' | 'tanggalSelesai'>
+): string {
+	return `${formatTanggal(grup.tanggalMasuk)} - ${formatTanggal(grup.tanggalSelesai)}`;
+}
+
+function formatTanggal(iso: string): string {
+	const [tahun, bulan, hari] = iso.split('-');
+	const indeksBulan = Number(bulan) - 1;
+	const namaBulan = NAMA_BULAN[indeksBulan];
+
+	if (!tahun || !hari || !namaBulan) return iso;
+	return `${Number(hari)} ${namaBulan} ${tahun}`;
+}
+
+export function bisaMengubahGrup(grup: Pick<GrupPkl, 'status'>): boolean {
+	return grup.status === 'Belum Diverifikasi';
+}
+
+function ambilGrupBisaDiubah(
+	grupList: readonly GrupPkl[],
+	id: string
+): { grup: GrupPkl | null; error: string | null } {
+	const grup = cariGrupPklById(grupList, id);
+	if (!grup) {
+		return { grup: null, error: 'Grup PKL tidak ditemukan.' };
+	}
+
+	if (!bisaMengubahGrup(grup)) {
+		return { grup: null, error: ERROR_GRUP_TERKUNCI };
+	}
+
+	return { grup, error: null };
+}
+
+export function validasiLokasiGrup(
+	grup: Pick<GrupPkl, 'programKeahlian' | 'mitraId'>,
+	mitraList: readonly OpsiMitraGrup[]
+): string | null {
+	const mitraId = grup.mitraId.trim();
+	if (!mitraId) {
+		return 'Lokasi PKL wajib dipilih.';
+	}
+
+	const mitra = mitraList.find((item) => item.id === mitraId);
+	if (!mitra) {
+		return 'Lokasi PKL tidak ditemukan.';
+	}
+
+	if (mitra.programKeahlian !== grup.programKeahlian) {
+		return 'Lokasi PKL tidak sesuai program keahlian.';
+	}
+
+	return null;
+}
+
+export function validasiAnggotaGrup(
+	grup: Pick<GrupPkl, 'programKeahlian' | 'anggotaIds'>,
+	siswaList: readonly OpsiSiswaGrup[]
+): string | null {
+	if (grup.anggotaIds.length === 0) {
+		return 'Pilih minimal satu anggota kelompok.';
+	}
+
+	const siswaById = new Map(siswaList.map((siswa) => [siswa.id, siswa]));
+	const anggota = grup.anggotaIds.map((id) => siswaById.get(id));
+
+	if (anggota.some((siswa) => siswa === undefined)) {
+		return 'Ada anggota kelompok yang tidak ditemukan.';
+	}
+
+	if (anggota.some((siswa) => siswa?.programKeahlian !== grup.programKeahlian)) {
+		return 'Ada anggota kelompok yang tidak sesuai program keahlian.';
+	}
+
+	return null;
+}
+
+export function validasiKetuaGrup(
+	grup: Pick<GrupPkl, 'anggotaIds' | 'ketuaId'>
+): string | null {
+	const ketuaId = grup.ketuaId.trim();
+	if (!ketuaId) {
+		return 'Pilih ketua kelompok dari anggota terpilih.';
+	}
+
+	if (!grup.anggotaIds.includes(ketuaId)) {
+		return 'Ketua kelompok harus berasal dari anggota terpilih.';
+	}
+
+	return null;
 }
 
 export function validasiGuruPembimbing(
@@ -99,15 +236,30 @@ export function validasiGuruPembimbing(
 	return null;
 }
 
+export function validasiGrupPkl(
+	grup: Pick<
+		GrupPkl,
+		'programKeahlian' | 'mitraId' | 'anggotaIds' | 'ketuaId' | 'guruPembimbingId'
+	>,
+	opsi: OpsiGrupPkl
+): string | null {
+	return (
+		validasiLokasiGrup(grup, opsi.mitraList) ??
+		validasiAnggotaGrup(grup, opsi.siswaList) ??
+		validasiKetuaGrup(grup) ??
+		validasiGuruPembimbing(grup, opsi.guruList)
+	);
+}
+
 export function pilihGuruPembimbing(
 	grupList: readonly GrupPkl[],
 	id: string,
 	guruId: string,
 	guruList: readonly OpsiGuruGrup[]
 ): HasilPerubahanGrup {
-	const grup = grupList.find((item) => item.id === id);
-	if (!grup) {
-		return { data: null, error: 'Grup PKL tidak ditemukan.' };
+	const diambil = ambilGrupBisaDiubah(grupList, id);
+	if (!diambil.grup) {
+		return { data: null, error: diambil.error };
 	}
 
 	const idGuru = guruId.trim();
@@ -120,7 +272,7 @@ export function pilihGuruPembimbing(
 		return { data: null, error: 'Guru pembimbing tidak ditemukan.' };
 	}
 
-	if (!guru.programKeahlian.includes(grup.programKeahlian)) {
+	if (!guru.programKeahlian.includes(diambil.grup.programKeahlian)) {
 		return { data: null, error: 'Guru pembimbing tidak sesuai program keahlian.' };
 	}
 
@@ -135,20 +287,97 @@ export function pilihGuruPembimbing(
 export function verifikasiGrupPkl(
 	grupList: readonly GrupPkl[],
 	id: string,
-	guruList: readonly OpsiGuruGrup[]
+	opsi: OpsiGrupPkl
 ): HasilPerubahanGrup {
-	const grup = grupList.find((item) => item.id === id);
-	if (!grup) {
-		return { data: null, error: 'Grup PKL tidak ditemukan.' };
+	const diambil = ambilGrupBisaDiubah(grupList, id);
+	if (!diambil.grup) {
+		return { data: null, error: diambil.error };
 	}
 
-	const errorGuru = validasiGuruPembimbing(grup, guruList);
-	if (errorGuru) {
-		return { data: null, error: errorGuru };
+	const errorValidasi = validasiGrupPkl(diambil.grup, opsi);
+	if (errorValidasi) {
+		return { data: null, error: errorValidasi };
 	}
 
 	return {
-		data: ubahStatusGrup(grupList, id, 'Sudah Diverifikasi'),
+		data: grupList.map((grup) =>
+			grup.id === id ? { ...grup, status: 'Sudah Diverifikasi' } : grup
+		),
+		error: null
+	};
+}
+
+export function perbaruiLokasiGrup(
+	grupList: readonly GrupPkl[],
+	id: string,
+	mitraId: string,
+	mitraList: readonly OpsiMitraGrup[]
+): HasilPerubahanGrup {
+	const diambil = ambilGrupBisaDiubah(grupList, id);
+	if (!diambil.grup) {
+		return { data: null, error: diambil.error };
+	}
+
+	const kandidat: GrupPkl = { ...diambil.grup, mitraId: mitraId.trim() };
+	const errorValidasi = validasiLokasiGrup(kandidat, mitraList);
+	if (errorValidasi) {
+		return { data: null, error: errorValidasi };
+	}
+
+	return {
+		data: grupList.map((grup) => (grup.id === id ? kandidat : grup)),
+		error: null
+	};
+}
+
+export function perbaruiAnggotaGrup(
+	grupList: readonly GrupPkl[],
+	id: string,
+	anggotaIds: readonly string[],
+	siswaList: readonly OpsiSiswaGrup[]
+): HasilPerubahanGrup {
+	const diambil = ambilGrupBisaDiubah(grupList, id);
+	if (!diambil.grup) {
+		return { data: null, error: diambil.error };
+	}
+
+	const ids = [
+		...new Set(anggotaIds.map((anggotaId) => anggotaId.trim()).filter((anggotaId) => anggotaId))
+	];
+	const kandidat: GrupPkl = {
+		...diambil.grup,
+		anggotaIds: ids,
+		ketuaId: ids.includes(diambil.grup.ketuaId) ? diambil.grup.ketuaId : ''
+	};
+	const errorValidasi = validasiAnggotaGrup(kandidat, siswaList);
+	if (errorValidasi) {
+		return { data: null, error: errorValidasi };
+	}
+
+	return {
+		data: grupList.map((grup) => (grup.id === id ? kandidat : grup)),
+		error: null
+	};
+}
+
+export function perbaruiKetuaGrup(
+	grupList: readonly GrupPkl[],
+	id: string,
+	ketuaId: string
+): HasilPerubahanGrup {
+	const diambil = ambilGrupBisaDiubah(grupList, id);
+	if (!diambil.grup) {
+		return { data: null, error: diambil.error };
+	}
+
+	const kandidat: GrupPkl = { ...diambil.grup, ketuaId: ketuaId.trim() };
+	const errorValidasi = validasiKetuaGrup(kandidat);
+	if (errorValidasi) {
+		return { data: null, error: errorValidasi };
+	}
+
+	return {
+		data: grupList.map((grup) => (grup.id === id ? kandidat : grup)),
 		error: null
 	};
 }
@@ -176,6 +405,13 @@ export function saringGuruUntukProgram(
 	return guruList.filter((guru) => guru.programKeahlian.includes(program));
 }
 
+export function saringSiswaUntukProgram(
+	program: ProgramKeahlian,
+	siswaList: readonly OpsiSiswaGrup[]
+): OpsiSiswaGrup[] {
+	return siswaList.filter((siswa) => siswa.programKeahlian === program);
+}
+
 export function saringOpsiGrupPerProgram(
 	opsi: OpsiGrupPkl,
 	program: ProgramKeahlian | ''
@@ -186,7 +422,7 @@ export function saringOpsiGrupPerProgram(
 
 	return {
 		mitraList: opsi.mitraList.filter((mitra) => mitra.programKeahlian === program),
-		siswaList: opsi.siswaList.filter((siswa) => siswa.programKeahlian === program),
+		siswaList: saringSiswaUntukProgram(program, opsi.siswaList),
 		guruList: saringGuruUntukProgram(program, opsi.guruList)
 	};
 }
@@ -346,7 +582,7 @@ export function buatGrupPkl(input: BuatGrupPklInput, opsi: OpsiGrupPkl): GrupPkl
 	}
 
 	const siswaById = new Map(opsi.siswaList.map((siswa) => [siswa.id, siswa]));
-	const namaAnggota: string[] = [];
+	const anggotaIds: string[] = [];
 
 	for (const id of input.anggotaIds) {
 		const siswa = siswaById.get(id);
@@ -356,25 +592,25 @@ export function buatGrupPkl(input: BuatGrupPklInput, opsi: OpsiGrupPkl): GrupPkl
 		if (siswa.programKeahlian !== input.programKeahlian) {
 			throw new Error('Anggota kelompok tidak sesuai program keahlian.');
 		}
-		namaAnggota.push(siswa.nama);
+		anggotaIds.push(siswa.id);
 	}
 
 	const ketua = siswaById.get(input.ketuaId);
-	if (!ketua || !input.anggotaIds.includes(input.ketuaId)) {
+	if (!ketua || !anggotaIds.includes(input.ketuaId)) {
 		throw new Error('Ketua kelompok harus berasal dari anggota terpilih.');
 	}
 
 	return {
 		id: generateGrupPklId(),
-		namaLokasiPkl: mitra.nama,
 		programKeahlian: input.programKeahlian,
 		status: 'Belum Diverifikasi',
-		anggota: namaAnggota,
 		mitraId: mitra.id,
 		tanggalMasuk: input.tanggalMasuk,
 		tanggalSelesai: input.tanggalSelesai,
-		ketua: ketua.nama,
-		guruPembimbingId: guru.id
+		anggotaIds,
+		ketuaId: ketua.id,
+		guruPembimbingId: guru.id,
+		mentor: { nama: '', phone: '' }
 	};
 }
 

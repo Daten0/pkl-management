@@ -2,17 +2,22 @@ import type { ProgramKeahlian } from './constants.ts';
 
 export type StatusGrup = 'Sudah Diverifikasi' | 'Belum Diverifikasi';
 
+export type MentorGrup = {
+	nama: string;
+	phone: string;
+};
+
 export type GrupPkl = {
 	id: string;
-	namaLokasiPkl: string;
 	programKeahlian: ProgramKeahlian;
 	status: StatusGrup;
-	anggota: string[];
 	mitraId: string;
 	tanggalMasuk: string;
 	tanggalSelesai: string;
-	ketua: string;
+	anggotaIds: string[];
+	ketuaId: string;
 	guruPembimbingId: string | null;
+	mentor: MentorGrup;
 };
 
 export type GrupPklRingkasan = {
@@ -28,6 +33,7 @@ export type FilterStatus = 'Semua' | StatusGrup;
 export type OpsiMitraGrup = {
 	id: string;
 	nama: string;
+	alamat: string;
 	programKeahlian: ProgramKeahlian;
 };
 
@@ -90,7 +96,8 @@ export type GrupPklFormResult = {
 export type DialogState =
 	| { type: 'tutup' }
 	| { type: 'buat' }
-	| { type: 'guru'; grupId: string; mode: 'pilih' | 'verifikasi'; pesan?: string }
+	| { type: 'guru'; grupId: string }
+	| { type: 'verifikasi'; grupId: string }
 	| { type: 'hapus'; grup: GrupPkl };
 
 export type HasilPerubahanGrup = {

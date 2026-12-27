@@ -1,12 +1,24 @@
 <script lang="ts">
 	import { MAX_PAGE_BUTTONS } from '../constants.ts';
-	import type { GrupPkl, OpsiGuruGrup, StatusGrup } from '../types.ts';
-	import { cariGuruPembimbing } from '../utils/grup_pkl.ts';
+	import type {
+		GrupPkl,
+		OpsiGuruGrup,
+		OpsiMitraGrup,
+		OpsiSiswaGrup,
+		StatusGrup
+	} from '../types.ts';
+	import {
+		cariAnggotaGrup,
+		cariGuruPembimbing,
+		cariMitraGrup
+	} from '../utils/grup_pkl.ts';
 	import GrupPklActionMenu from './grup_pkl_action_menu.svelte';
 
 	let {
 		rows,
 		allRows,
+		mitraList,
+		siswaList,
 		guruList,
 		hasAnyData,
 		totalItems,
@@ -18,12 +30,13 @@
 		onDetail,
 		onPilihGuru,
 		onVerifikasi,
-		onBatalVerifikasi,
 		onDelete,
 		onResetFilter
 	}: {
 		rows: GrupPkl[];
 		allRows: GrupPkl[];
+		mitraList: readonly OpsiMitraGrup[];
+		siswaList: readonly OpsiSiswaGrup[];
 		guruList: readonly OpsiGuruGrup[];
 		hasAnyData: boolean;
 		totalItems: number;
@@ -35,7 +48,6 @@
 		onDetail: (grup: GrupPkl) => void;
 		onPilihGuru: (grup: GrupPkl) => void;
 		onVerifikasi: (grup: GrupPkl) => void;
-		onBatalVerifikasi: (grup: GrupPkl) => void;
 		onDelete: (grup: GrupPkl) => void;
 		onResetFilter: () => void;
 	} = $props();
@@ -85,11 +97,6 @@
 	function handleVerifikasi(grup: GrupPkl) {
 		openMenuKey = null;
 		onVerifikasi(grup);
-	}
-
-	function handleBatalVerifikasi(grup: GrupPkl) {
-		openMenuKey = null;
-		onBatalVerifikasi(grup);
 	}
 
 	function handleDelete(grup: GrupPkl) {
@@ -143,6 +150,8 @@
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden print:hidden">
 		{#each rows as grup (grup.id)}
 			{@const menuKey = `card:${grup.id}`}
+			{@const mitra = cariMitraGrup(grup, mitraList)}
+			{@const anggota = cariAnggotaGrup(grup, siswaList)}
 			<article
 				aria-labelledby={`grup-pkl-card-${grup.id}`}
 				class="flex min-w-0 flex-col rounded-lg border border-[#e6d9cc] bg-white p-4 shadow-sm"
@@ -152,7 +161,7 @@
 						id={`grup-pkl-card-${grup.id}`}
 						class="min-w-0 break-words text-base font-semibold text-[#6f4e37]"
 					>
-						{grup.namaLokasiPkl}
+						{mitra?.nama ?? 'Belum ditetapkan'}
 					</h3>
 					{@render statusBadge(grup.status)}
 				</div>
@@ -172,7 +181,9 @@
 					</div>
 					<div class="min-w-0">
 						<dt class="text-xs text-[#6f4e37]/70">Anggota</dt>
-						<dd class="mt-0.5 break-words text-sm text-[#6f4e37]">{grup.anggota.join(', ')}</dd>
+						<dd class="mt-0.5 break-words text-sm text-[#6f4e37]">
+							{anggota.length > 0 ? anggota.map((siswa) => siswa.nama).join(', ') : 'Belum ada anggota'}
+						</dd>
 					</div>
 				</dl>
 
@@ -185,7 +196,6 @@
 						onDetail={() => handleDetail(grup)}
 						onPilihGuru={() => handlePilihGuru(grup)}
 						onVerifikasi={() => handleVerifikasi(grup)}
-						onBatalVerifikasi={() => handleBatalVerifikasi(grup)}
 						onDelete={() => handleDelete(grup)}
 					/>
 				</div>
@@ -209,11 +219,14 @@
 			<tbody class="divide-y divide-[#e6d9cc] bg-white">
 				{#each rows as grup (grup.id)}
 					{@const menuKey = `table:${grup.id}`}
+					{@const mitra = cariMitraGrup(grup, mitraList)}
 					<tr class="transition-colors hover:bg-orange-50/50">
 						<td class="w-[240px] max-w-[240px] px-4 py-3 align-top font-mono text-xs break-all text-[#6f4e37]/80">
 							{grup.id}
 						</td>
-						<td class="min-w-[200px] px-4 py-3 font-medium text-[#6f4e37]">{grup.namaLokasiPkl}</td>
+						<td class="min-w-[200px] px-4 py-3 font-medium text-[#6f4e37]">
+							{mitra?.nama ?? 'Belum ditetapkan'}
+						</td>
 						<td class="min-w-[180px] px-4 py-3">{grup.programKeahlian}</td>
 						<td class="min-w-[190px] px-4 py-3">{@render guruBadge(grup)}</td>
 						<td class="min-w-[150px] px-4 py-3">{@render statusBadge(grup.status)}</td>
@@ -226,7 +239,6 @@
 								onDetail={() => handleDetail(grup)}
 								onPilihGuru={() => handlePilihGuru(grup)}
 								onVerifikasi={() => handleVerifikasi(grup)}
-								onBatalVerifikasi={() => handleBatalVerifikasi(grup)}
 								onDelete={() => handleDelete(grup)}
 							/>
 						</td>
@@ -324,7 +336,9 @@
 			{#each allRows as grup (grup.id)}
 				<tr>
 					<td class="px-4 py-3 font-mono text-xs break-all">{grup.id}</td>
-					<td class="px-4 py-3 font-medium text-[#6f4e37]">{grup.namaLokasiPkl}</td>
+					<td class="px-4 py-3 font-medium text-[#6f4e37]">
+						{cariMitraGrup(grup, mitraList)?.nama ?? 'Belum ditetapkan'}
+					</td>
 					<td class="px-4 py-3">{grup.programKeahlian}</td>
 					<td class="px-4 py-3">{cariGuruPembimbing(grup, guruList)?.nama ?? 'Belum ditetapkan'}</td>
 					<td class="px-4 py-3">{grup.status}</td>
