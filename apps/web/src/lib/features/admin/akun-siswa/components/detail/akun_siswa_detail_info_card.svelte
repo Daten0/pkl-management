@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { NAMA_KELAS, formatKelas } from '#lib/utils/kelas.ts';
 	import { PROGRAM_KEAHLIAN } from '../../constants.ts';
 	import type { Siswa, SiswaField } from '../../types.ts';
 	import AkunSiswaDetailField from './akun_siswa_detail_field.svelte';
@@ -34,6 +35,13 @@
 			onSave={onSaveField}
 		/>
 
-		<AkunSiswaDetailField field="kelas" label="Kelas" value={siswa.kelas} onSave={onSaveField} />
+		<AkunSiswaDetailField
+			field="kelas"
+			label="Kelas"
+			value={siswa.kelas}
+			displayValue={formatKelas(siswa.kelas)}
+			options={NAMA_KELAS}
+			onSave={onSaveField}
+		/>
 	</div>
 </div>

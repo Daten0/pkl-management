@@ -39,6 +39,7 @@ import {
 	verifikasiGrupPkl
 } from '../src/lib/features/admin/grup-pkl/utils/grup_pkl.ts';
 import { INITIAL_MITRA } from '../src/lib/features/admin/mitra-lokasi/constants.ts';
+import { formatKelas } from '../src/lib/utils/kelas.ts';
 
 const ID_TELEKOM = 'c32d3091-26f9-492c-b700-aeea250b1a11';
 const ID_SOLUSI = '5c7729e2-17f1-4ea4-818d-3c543d425ca6';
@@ -803,26 +804,42 @@ describe('opsi turunan dan pencarian grup PKL', () => {
 			label: mitra.nama,
 			teksCari: mitra.nama
 		}));
-		const opsiSiswa: OpsiPencarianGrup[] = tkj.siswaList.map((siswa) => ({
-			id: siswa.id,
-			label: `${siswa.nis} — ${siswa.nama} (${siswa.kelas})`,
-			teksCari: `${siswa.nama} ${siswa.nis} ${siswa.kelas}`
-		}));
+		const opsiSiswa: OpsiPencarianGrup[] = tkj.siswaList.map((siswa) => {
+			const kelas = formatKelas(siswa.kelas);
+			return {
+				id: siswa.id,
+				label: `${siswa.nis} — ${siswa.nama} (${kelas})`,
+				teksCari: `${siswa.nama} ${siswa.nis} ${kelas}`
+			};
+		});
+		const opsiSemuaSiswa: OpsiPencarianGrup[] = OPSI_GRUP.siswaList.map((siswa) => {
+			const kelas = formatKelas(siswa.kelas);
+			return {
+				id: siswa.id,
+				label: `${siswa.nis} — ${siswa.nama} (${kelas})`,
+				teksCari: `${siswa.nama} ${siswa.nis} ${kelas}`
+			};
+		});
 
 		expect(filterOpsiPencarian(opsiMitra, '  digital ').map((item) => item.id)).toEqual([
 			'mitra-003'
 		]);
 		expect(filterOpsiPencarian(opsiMitra, 'tidak-ada')).toEqual([]);
 
+		expect(opsiSiswa[0].label).toBe('0051234501 — Andi Muhammad Fadli (XII TKJ)');
 		expect(filterOpsiPencarian(opsiSiswa, '0051234506').map((item) => item.id)).toEqual([
 			ID_SISWA_PUTRI
 		]);
 		expect(filterOpsiPencarian(opsiSiswa, 'andi').map((item) => item.id)).toEqual([
 			ID_SISWA_ANDI
 		]);
-		expect(filterOpsiPencarian(opsiSiswa, 'xi tkj').map((item) => item.id)).toEqual([
-			ID_SISWA_PUTRI
+		expect(filterOpsiPencarian(opsiSiswa, 'xii tkj').map((item) => item.id)).toEqual([
+			ID_SISWA_ANDI,
+			ID_SISWA_PUTRI,
+			ID_SISWA_FAJAR
 		]);
+		expect(filterOpsiPencarian(opsiSemuaSiswa, 'dkv')).toHaveLength(2);
+		expect(filterOpsiPencarian(opsiSemuaSiswa, 'xii dkv')).toHaveLength(2);
 
 		const semua = filterOpsiPencarian(opsiSiswa, '   ');
 		expect(semua).not.toBe(opsiSiswa);

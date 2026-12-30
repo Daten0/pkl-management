@@ -45,13 +45,13 @@
 			{
 				nisn: '0051234567',
 				nama: 'Ahmad Fauzi',
-				kelas: 'XI RPL 1',
+				kelas: 'RPL',
 				program: 'Rekayasa Perangkat Lunak'
 			},
 			{
 				nisn: '0059988776',
 				nama: 'Dewi Lestari',
-				kelas: 'XI RPL 1',
+				kelas: 'RPL',
 				program: 'Rekayasa Perangkat Lunak'
 			}
 		],

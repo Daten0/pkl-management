@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatKelas } from '#lib/utils/kelas.ts';
 	import { MAX_PAGE_BUTTONS } from '../constants.ts';
 	import type { Siswa } from '../types.ts';
 	import AkunSiswaActionMenu from './akun_siswa_action_menu.svelte';
@@ -124,7 +125,7 @@
 					</div>
 					<div class="min-w-0">
 						<dt class="text-xs text-[#6f4e37]/70">Kelas</dt>
-						<dd class="mt-0.5 text-sm text-[#6f4e37]">{siswa.kelas}</dd>
+						<dd class="mt-0.5 text-sm text-[#6f4e37]">{formatKelas(siswa.kelas)}</dd>
 					</div>
 				</dl>
 
@@ -163,7 +164,7 @@
 							{siswa.nis}
 						</td>
 						<td class="min-w-[180px] px-4 py-3">{@render programBadge(siswa.programKeahlian)}</td>
-						<td class="whitespace-nowrap px-4 py-3 text-[#6f4e37]">{siswa.kelas}</td>
+						<td class="whitespace-nowrap px-4 py-3 text-[#6f4e37]">{formatKelas(siswa.kelas)}</td>
 						<td class="px-4 py-3 text-center">
 							<AkunSiswaActionMenu
 								{siswa}
@@ -269,7 +270,7 @@
 					<td class="px-4 py-3 font-medium text-[#6f4e37]">{siswa.nama}</td>
 					<td class="whitespace-nowrap px-4 py-3 font-mono text-xs">{siswa.nis}</td>
 					<td class="px-4 py-3">{siswa.programKeahlian}</td>
-					<td class="whitespace-nowrap px-4 py-3">{siswa.kelas}</td>
+					<td class="whitespace-nowrap px-4 py-3">{formatKelas(siswa.kelas)}</td>
 				</tr>
 			{/each}
 		</tbody>

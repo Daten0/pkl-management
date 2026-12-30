@@ -6,6 +6,7 @@ import {
 } from '../src/lib/features/admin/akun-siswa/constants.ts';
 import { filterSiswa, findSiswaById } from '../src/lib/features/admin/akun-siswa/utils/siswa.ts';
 import type { Siswa } from '../src/lib/features/admin/akun-siswa/types.ts';
+import { isNamaKelas } from '../src/lib/utils/kelas.ts';
 
 function namaSaja(siswaList: readonly Siswa[]): string[] {
 	return siswaList.map((siswa) => siswa.nama);
@@ -47,14 +48,14 @@ describe('filter siswa', () => {
 				nama: 'Andi Muhammad Fadli',
 				nis: '0051234501',
 				programKeahlian: 'Teknik Komputer dan Jaringan',
-				kelas: 'XII TKJ 1'
+				kelas: 'TKJ'
 			},
 			{
 				id: '8a2d4c6e-1b3f-4e5a-8c7d-9e0f1a2b3c4d',
 				nama: 'Siti Nurhaliza Putri',
 				nis: '0051234502',
 				programKeahlian: 'Rekayasa Perangkat Lunak',
-				kelas: 'XI RPL 1'
+				kelas: 'RPL'
 			}
 		];
 
@@ -92,6 +93,12 @@ describe('data dummy siswa', () => {
 			expect((PROGRAM_KEAHLIAN as readonly string[]).includes(siswa.programKeahlian)).toBe(true);
 		}
 	});
+
+	test('seluruh kelas siswa memakai nama kelas yang tersedia', () => {
+		for (const siswa of INITIAL_SISWA) {
+			expect(isNamaKelas(siswa.kelas)).toBe(true);
+		}
+	});
 });
 
 describe('cari siswa berdasarkan id', () => {
@@ -101,7 +108,7 @@ describe('cari siswa berdasarkan id', () => {
 		expect(siswa?.nama).toBe('Siti Nurhaliza Putri');
 		expect(siswa?.nis).toBe('0051234502');
 		expect(siswa?.programKeahlian).toBe('Rekayasa Perangkat Lunak');
-		expect(siswa?.kelas).toBe('XI RPL 1');
+		expect(siswa?.kelas).toBe('RPL');
 	});
 
 	test('setiap siswa pada daftar dapat ditemukan melalui id-nya', () => {

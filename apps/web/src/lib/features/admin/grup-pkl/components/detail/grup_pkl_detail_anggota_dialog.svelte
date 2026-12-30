@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { formatKelas } from '#lib/utils/kelas.ts';
 	import type { GrupPkl, OpsiPencarianGrup, OpsiSiswaGrup } from '../../types.ts';
 	import { saringSiswaUntukProgram } from '../../utils/grup_pkl.ts';
 	import GrupPklSearchableSelect from '../grup_pkl_searchable_select.svelte';
@@ -30,11 +31,14 @@
 		siswaProgram.filter((siswa) => !selectedAnggotaIds.includes(siswa.id))
 	);
 	let opsiAnggota = $derived<OpsiPencarianGrup[]>(
-		anggotaTersedia.map((siswa) => ({
-			id: siswa.id,
-			label: `${siswa.nis} — ${siswa.nama} (${siswa.kelas})`,
-			teksCari: `${siswa.nama} ${siswa.nis} ${siswa.kelas}`
-		}))
+		anggotaTersedia.map((siswa) => {
+			const kelas = formatKelas(siswa.kelas);
+			return {
+				id: siswa.id,
+				label: `${siswa.nis} — ${siswa.nama} (${kelas})`,
+				teksCari: `${siswa.nama} ${siswa.nis} ${kelas}`
+			};
+		})
 	);
 	let anggotaTerpilih = $derived(
 		selectedAnggotaIds
@@ -229,7 +233,7 @@
 											<th scope="row" class="min-w-[170px] px-3 py-2 font-medium text-[#6f4e37]">
 												{siswa.nama}
 											</th>
-											<td class="whitespace-nowrap px-3 py-2">{siswa.kelas}</td>
+											<td class="whitespace-nowrap px-3 py-2">{formatKelas(siswa.kelas)}</td>
 											<td class="px-3 py-2">{siswa.programKeahlian}</td>
 											<td class="px-3 py-2 text-center">
 												{#if isKetua}

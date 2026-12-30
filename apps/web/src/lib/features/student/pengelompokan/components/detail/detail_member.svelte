@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatKelas } from '#lib/utils/kelas.ts';
 	import type { Student } from '../../types.ts';
 	import VotingKetuaDialog from './voting_ketua_dialog.svelte';
 
@@ -110,7 +111,7 @@
 				<dl class="mt-3 flex flex-col gap-1.5 border-t border-[#e6d9cc] pt-3 text-xs">
 					<div class="flex flex-wrap gap-x-2">
 						<dt class="text-[#6f4e37]/60">Kelas</dt>
-						<dd class="break-words text-[#6f4e37]">{member.kelas}</dd>
+						<dd class="break-words text-[#6f4e37]">{formatKelas(member.kelas)}</dd>
 					</div>
 					<div class="flex flex-wrap gap-x-2">
 						<dt class="text-[#6f4e37]/60">Program</dt>
@@ -142,7 +143,7 @@
 						</td>
 						<td class="break-words px-4 py-3">{member.nama}</td>
 						<td class="px-4 py-3">
-							<span class="block">{member.kelas}</span>
+							<span class="block">{formatKelas(member.kelas)}</span>
 							<span class="mt-0.5 block break-words text-xs text-[#6f4e37]/70">
 								{member.program}
 							</span>

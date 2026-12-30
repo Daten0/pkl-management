@@ -6,6 +6,7 @@
 		field,
 		label,
 		value,
+		displayValue,
 		options = [],
 		autocomplete = 'off',
 		onSave
@@ -13,6 +14,7 @@
 		field: SiswaField;
 		label: string;
 		value: string;
+		displayValue?: string;
 		options?: readonly string[];
 		autocomplete?: 'off' | 'name';
 		onSave: (field: SiswaField, value: string) => void;
@@ -140,7 +142,7 @@
 			<div
 				class="flex min-h-11 w-full cursor-default items-center rounded-lg border border-[#e6d9cc] bg-[#f4ebe1]/40 px-3 py-2 text-[#6f4e37]"
 			>
-				<span class="break-words">{value}</span>
+				<span class="break-words">{displayValue ?? value}</span>
 			</div>
 		{/if}
 	</div>

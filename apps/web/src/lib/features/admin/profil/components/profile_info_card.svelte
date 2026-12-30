@@ -1,13 +1,19 @@
 <script lang="ts">
+	import {
+		AkunAdminDetailStatusField,
+		type StatusAdmin
+	} from '#lib/features/admin/akun-admin/index.ts';
 	import type { AdminProfile, AdminProfileField } from '../types.ts';
 	import ProfileFieldInput from './profile_field.svelte';
 
 	let {
 		profile,
-		onSaveField
+		onSaveField,
+		onSaveStatus
 	}: {
 		profile: AdminProfile;
 		onSaveField: (field: AdminProfileField, value: string) => void;
+		onSaveStatus: (status: StatusAdmin) => void;
 	} = $props();
 </script>
 
@@ -26,10 +32,10 @@
 	</div>
 
 	<div class="mt-4">
-		<span class="mb-1 block text-sm font-medium text-[#6f4e37]">Status Akun Admin</span>
-		<div class="flex min-h-11 w-full cursor-default items-center rounded-lg border border-[#e6d9cc] bg-[#f4ebe1]/40 px-3 py-2 text-[#6f4e37]">
-			{profile.status}
-		</div>
-		<p class="mt-1 text-xs text-[#8c6b54]">Status akun ditetapkan oleh sistem dan tidak dapat diubah.</p>
+		<AkunAdminDetailStatusField
+			status={profile.status}
+			namaAdmin={profile.username}
+			onSave={onSaveStatus}
+		/>
 	</div>
 </div>

@@ -1,3 +1,4 @@
+import type { NamaKelas } from '#lib/utils/kelas.ts';
 import type { ProgramKeahlian } from './constants.ts';
 
 export type Siswa = {
@@ -5,7 +6,7 @@ export type Siswa = {
 	nama: string;
 	nis: string;
 	programKeahlian: ProgramKeahlian;
-	kelas: string;
+	kelas: NamaKelas;
 	fotoUrl?: string;
 };
 

@@ -1,3 +1,4 @@
+import type { NamaKelas } from '#lib/utils/kelas.ts';
 import type { ProgramKeahlian } from './constants.ts';
 
 export type StatusGrup = 'Sudah Diverifikasi' | 'Belum Diverifikasi';
@@ -41,7 +42,7 @@ export type OpsiSiswaGrup = {
 	id: string;
 	nama: string;
 	nis: string;
-	kelas: string;
+	kelas: NamaKelas;
 	programKeahlian: ProgramKeahlian;
 };
 

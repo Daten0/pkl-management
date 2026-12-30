@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { formatKelas } from '#lib/utils/kelas.ts';
 	import type { GrupPkl, OpsiSiswaGrup } from '../../types.ts';
 	import { cariAnggotaGrup, cariKetuaGrup } from '../../utils/grup_pkl.ts';
 
@@ -138,7 +139,7 @@
 											{member.nama}
 										</span>
 										<span class="mt-0.5 block break-all font-mono text-xs text-[#6f4e37]/70">
-											{member.nis} · {member.kelas}
+											{member.nis} · {formatKelas(member.kelas)}
 										</span>
 									</span>
 								</label>

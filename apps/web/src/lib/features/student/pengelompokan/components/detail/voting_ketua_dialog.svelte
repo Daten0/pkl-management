@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatKelas } from '#lib/utils/kelas.ts';
 	import type { Student } from '../../types.ts';
 
 	let {
@@ -112,7 +113,7 @@
 											{member.nama}
 										</span>
 										<span class="mt-0.5 block break-words text-xs text-[#6f4e37]/70">
-											{member.nisn} · {member.kelas}
+											{member.nisn} · {formatKelas(member.kelas)}
 										</span>
 										<span class="block break-words text-xs text-[#6f4e37]/70">
 											{member.program}

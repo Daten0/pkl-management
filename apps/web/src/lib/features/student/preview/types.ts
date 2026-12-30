@@ -1,3 +1,5 @@
+import type { NamaKelas } from '#lib/utils/kelas.ts';
+
 export type AspekPenilaian = {
 	id: string;
 	aspek: string;
@@ -11,7 +13,7 @@ export type NilaiDokumen = {
 	siswa: {
 		nama: string;
 		nisn: string;
-		kelas: string;
+		kelas: NamaKelas;
 		programKeahlian: string;
 	};
 	pkl: {

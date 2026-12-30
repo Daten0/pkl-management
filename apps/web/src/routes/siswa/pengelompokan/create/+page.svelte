@@ -13,10 +13,10 @@
 	let groupMembers = $state<Member[]>([]);
 
 	let availableStudents = $state<Student[]>([
-		{ nisn: "0051234567", nama: "Ahmad Fauzi", kelas: "XI RPL 1", program: "Rekayasa Perangkat Lunak" },
-		{ nisn: "0057654321", nama: "Budi Santoso", kelas: "XI TKJ 2", program: "Teknik Komputer dan Jaringan" },
-		{ nisn: "0051122334", nama: "Citra Kirana", kelas: "XI AKL 1", program: "Akuntansi dan Keuangan Lembaga" },
-		{ nisn: "0059988776", nama: "Dewi Lestari", kelas: "XI RPL 1", program: "Rekayasa Perangkat Lunak" }
+		{ nisn: "0051234567", nama: "Ahmad Fauzi", kelas: "RPL", program: "Rekayasa Perangkat Lunak" },
+		{ nisn: "0057654321", nama: "Budi Santoso", kelas: "TKJ", program: "Teknik Komputer dan Jaringan" },
+		{ nisn: "0051122334", nama: "Citra Kirana", kelas: "AKL", program: "Akuntansi dan Keuangan Lembaga" },
+		{ nisn: "0059988776", nama: "Dewi Lestari", kelas: "RPL", program: "Rekayasa Perangkat Lunak" }
 	]);
 
 	const mitraList: MitraPkl[] = [

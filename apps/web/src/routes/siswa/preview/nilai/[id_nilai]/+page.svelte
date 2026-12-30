@@ -17,7 +17,7 @@
 			siswa: {
 				nama: 'Muhammad Siddiq Febri Nusantara',
 				nisn: '0051234567',
-				kelas: 'XII RPL 1',
+				kelas: 'RPL',
 				programKeahlian: 'Rekayasa Perangkat Lunak'
 			},
 			pkl: {

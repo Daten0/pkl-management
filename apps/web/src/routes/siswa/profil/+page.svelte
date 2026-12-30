@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isNamaKelas } from '#lib/utils/kelas.ts';
 	import {
 		PROGRAM_KEAHLIAN,
 		PasswordUpdateCard,
@@ -14,7 +15,7 @@
 		nis: '12345/001.065',
 		namaLengkap: 'Muhammad Siddiq Febri Nusantara',
 		programKeahlian: 'Teknik Komputer dan Jaringan',
-		kelas: 'XII TKJ 1',
+		kelas: 'TKJ',
 		fotoUrl: ''
 	});
 
@@ -22,6 +23,11 @@
 		if (field === 'programKeahlian') {
 			const program = PROGRAM_KEAHLIAN.find((opsi) => opsi === value);
 			if (program) studentProfile.programKeahlian = program;
+			return;
+		}
+
+		if (field === 'kelas') {
+			if (isNamaKelas(value)) studentProfile.kelas = value;
 			return;
 		}
 

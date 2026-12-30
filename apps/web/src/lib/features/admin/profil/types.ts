@@ -1,8 +1,8 @@
-export type AdminAccountStatus = 'Admin' | 'Super Admin';
+import type { StatusAdmin } from '#lib/features/admin/akun-admin/index.ts';
 
 export interface AdminProfile {
 	username: string;
-	status: AdminAccountStatus;
+	status: StatusAdmin;
 }
 
 export type AdminProfileField = 'username';

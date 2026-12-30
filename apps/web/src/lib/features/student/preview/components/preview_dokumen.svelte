@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AspekPenilaian, NilaiDokumen } from '#lib/features/student/preview/types.ts';
+	import { formatKelas } from '#lib/utils/kelas.ts';
 
 	let { nilai }: { nilai: NilaiDokumen } = $props();
 
@@ -71,7 +72,7 @@
 			</div>
 			<div>
 				<dt class="text-xs font-medium uppercase text-[#8c6b54]">Kelas</dt>
-				<dd class="mt-0.5 text-[#6f4e37]">{nilai.siswa.kelas}</dd>
+				<dd class="mt-0.5 text-[#6f4e37]">{formatKelas(nilai.siswa.kelas)}</dd>
 			</div>
 			<div>
 				<dt class="text-xs font-medium uppercase text-[#8c6b54]">Program Keahlian</dt>
