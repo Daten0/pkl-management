@@ -36,8 +36,8 @@
 			icon: '✉️',
 			children: [
 				{ name: 'Surat Pengantar PKL Siswa', href: '/admin/surat-pkl-siswa' },
-				{ name: 'Surat Pembimbing PKL', href: '/admin/surat-pembimbing-pkl' },
-				{ name: 'MoU Perusahaan', href: '/admin/mou-perusahaan' },
+				// { name: 'Surat Pembimbing PKL', href: '/admin/surat-pembimbing-pkl' },
+				// { name: 'MoU Perusahaan', href: '/admin/mou-perusahaan' },
 				// { name: 'Surat Pengadaan PKL', href: '/admin/surat-pengadaan-pkl' }
 			]
 		},
