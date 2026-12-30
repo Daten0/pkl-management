@@ -1,8 +1,11 @@
+import type { NamaKelas } from '#lib/utils/kelas.ts';
+import type { ProgramKeahlian } from './constants.ts';
+
 export interface StudentProfile {
 	nis: string;
 	namaLengkap: string;
-	programKeahlian: string;
-	kelas: string;
+	programKeahlian: ProgramKeahlian;
+	kelas: NamaKelas;
 	fotoUrl?: string;
 }
 

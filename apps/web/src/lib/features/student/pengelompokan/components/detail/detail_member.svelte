@@ -1,18 +1,130 @@
 <script lang="ts">
-	type Member = { nisn: string; nama: string; kelas: string; program: string; role: 'Ketua' | 'Member' };
-	type Props = { members: Member[] };
-	let { members }: Props = $props();
+	import { formatKelas } from '#lib/utils/kelas.ts';
+	import type { Student } from '../../types.ts';
+	import VotingKetuaDialog from './voting_ketua_dialog.svelte';
+
+	let {
+		members,
+		ketuaNisn,
+		onKirimSuara
+	}: {
+		members: Student[];
+		ketuaNisn: string | null;
+		onKirimSuara: (kandidatNisn: string) => void;
+	} = $props();
+
+	let dialogTerbuka = $state(false);
+
+	let ketua = $derived(members.find((member) => member.nisn === ketuaNisn) ?? null);
+	let labelStatus = $derived(ketua ? `Ketua: ${ketua.nama}` : 'Belum ada ketua');
+	let labelAksi = $derived(ketua ? 'Ubah Ketua' : 'Pilih Ketua');
+	let kelasStatus = $derived(
+		ketua
+			? 'border-orange-200 bg-orange-50 text-orange-700'
+			: 'border-[#e6d9cc] bg-[#f4ebe1] text-[#6f4e37]'
+	);
+
+	function bukaDialog() {
+		dialogTerbuka = true;
+	}
+
+	function tanganiKirimSuara(kandidatNisn: string) {
+		onKirimSuara(kandidatNisn);
+		dialogTerbuka = false;
+	}
 </script>
 
-<div class="bg-slate-50 border border-[#e6d9cc] rounded-lg p-4 sm:p-5 flex flex-col gap-4">
-	<h2 class="text-lg font-semibold text-[#6f4e37] flex items-center gap-2">
-		<svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-		Detail Anggota
-	</h2>
+{#snippet statusBadge(isKetua: boolean)}
+	{#if isKetua}
+		<span
+			class="inline-flex shrink-0 items-center rounded border border-orange-200 bg-orange-50 px-2 py-1 text-xs font-semibold text-orange-700"
+		>
+			Ketua
+		</span>
+	{:else}
+		<span
+			class="inline-flex shrink-0 items-center rounded border border-[#e6d9cc] bg-[#f4ebe1] px-2 py-1 text-xs font-medium text-[#6f4e37]"
+		>
+			Member
+		</span>
+	{/if}
+{/snippet}
 
-	<div class="overflow-x-auto bg-white border border-[#e6d9cc] rounded-lg shadow-sm">
-		<table class="w-full min-w-[560px] text-sm text-left text-[#6f4e37]">
-			<thead class="text-xs text-[#6f4e37] uppercase bg-[#f4ebe1] border-b border-[#e6d9cc]">
+<div class="@container flex min-w-0 flex-col gap-4 rounded-lg border border-[#e6d9cc] bg-slate-50 p-4 sm:p-5">
+	<div class="flex flex-col gap-3 @md:flex-row @md:items-center @md:justify-between">
+		<h2 class="flex items-center gap-2 text-lg font-semibold text-[#6f4e37]">
+			<svg class="h-5 w-5 shrink-0 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+				/>
+			</svg>
+			Detail Anggota
+		</h2>
+
+		<div class="flex min-w-0 flex-col gap-2 @md:flex-row @md:items-center">
+			<span
+				role="status"
+				aria-live="polite"
+				class="inline-flex min-h-7 w-fit max-w-full items-center break-words rounded-full border px-2.5 py-1 text-xs font-semibold {kelasStatus}"
+			>
+				{labelStatus}
+			</span>
+			<button
+				type="button"
+				onclick={bukaDialog}
+				aria-haspopup="dialog"
+				class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-4 text-sm font-semibold text-orange-700 shadow-sm transition-colors hover:bg-orange-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 @md:w-auto"
+			>
+				<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+					/>
+				</svg>
+				{labelAksi}
+			</button>
+		</div>
+	</div>
+
+	<ul class="flex flex-col gap-3 @md:hidden">
+		{#each members as member (member.nisn)}
+			{@const isKetua = member.nisn === ketuaNisn}
+			<li
+				class="rounded-lg border p-3 {isKetua
+					? 'border-orange-200 bg-orange-50/40'
+					: 'border-[#e6d9cc] bg-white'}"
+			>
+				<div class="flex items-start justify-between gap-3">
+					<div class="min-w-0">
+						<p class="break-words text-sm font-semibold text-[#6f4e37]">{member.nama}</p>
+						<p class="mt-1 break-all font-mono text-xs text-[#6f4e37]/70">
+							<span class="sr-only">NIS/NISN </span>{member.nisn}
+						</p>
+					</div>
+					{@render statusBadge(isKetua)}
+				</div>
+				<dl class="mt-3 flex flex-col gap-1.5 border-t border-[#e6d9cc] pt-3 text-xs">
+					<div class="flex flex-wrap gap-x-2">
+						<dt class="text-[#6f4e37]/60">Kelas</dt>
+						<dd class="break-words text-[#6f4e37]">{formatKelas(member.kelas)}</dd>
+					</div>
+					<div class="flex flex-wrap gap-x-2">
+						<dt class="text-[#6f4e37]/60">Program</dt>
+						<dd class="break-words text-[#6f4e37]">{member.program}</dd>
+					</div>
+				</dl>
+			</li>
+		{/each}
+	</ul>
+
+	<div class="hidden overflow-x-auto rounded-lg border border-[#e6d9cc] bg-white shadow-sm @md:block">
+		<table class="w-full min-w-[460px] text-left text-sm text-[#6f4e37]">
+			<thead class="border-b border-[#e6d9cc] bg-[#f4ebe1] text-xs uppercase text-[#6f4e37]">
 				<tr>
 					<th class="px-4 py-3">NIS/NISN</th>
 					<th class="px-4 py-3">Nama</th>
@@ -21,20 +133,23 @@
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-[#e6d9cc]">
-				{#each members as member}
-					<tr class="hover:bg-orange-50/50 transition-colors">
-						<td class="px-4 py-3 font-medium text-[#6f4e37]">{member.nisn}</td>
-						<td class="px-4 py-3">{member.nama}</td>
+				{#each members as member (member.nisn)}
+					{@const isKetua = member.nisn === ketuaNisn}
+					<tr
+						class="transition-colors hover:bg-orange-50/50 {isKetua ? 'bg-orange-50/40' : ''}"
+					>
+						<td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-medium text-[#6f4e37]">
+							{member.nisn}
+						</td>
+						<td class="break-words px-4 py-3">{member.nama}</td>
 						<td class="px-4 py-3">
-							<span class="block">{member.kelas}</span>
-							<span class="text-xs text-[#6f4e37]/70 truncate max-w-[150px] block mt-0.5">{member.program}</span>
+							<span class="block">{formatKelas(member.kelas)}</span>
+							<span class="mt-0.5 block break-words text-xs text-[#6f4e37]/70">
+								{member.program}
+							</span>
 						</td>
 						<td class="px-4 py-3 text-center">
-							{#if member.role === 'Ketua'}
-								<span class="inline-flex items-center px-2 py-1 text-xs font-semibold bg-orange-50 text-orange-700 rounded border border-orange-200">Ketua</span>
-							{:else}
-								<span class="inline-flex items-center px-2 py-1 text-xs font-medium bg-[#f4ebe1] text-[#6f4e37] rounded border border-[#e6d9cc]">Member</span>
-							{/if}
+							{@render statusBadge(isKetua)}
 						</td>
 					</tr>
 				{/each}
@@ -42,3 +157,12 @@
 		</table>
 	</div>
 </div>
+
+{#if dialogTerbuka}
+	<VotingKetuaDialog
+		{members}
+		{ketuaNisn}
+		onConfirm={tanganiKirimSuara}
+		onClose={() => (dialogTerbuka = false)}
+	/>
+{/if}

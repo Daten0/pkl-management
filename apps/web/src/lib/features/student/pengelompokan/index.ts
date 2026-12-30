@@ -10,4 +10,10 @@ export { default as DetailOtherInfo } from './components/detail/other_info.svelt
 export { default as DetailTeacherInfo } from './components/detail/teacher_info.svelte';
 
 export { MemberStatus } from './types.ts';
-export type { Member, MitraPkl, Student } from './types.ts';
+export type {
+	GuruPembimbing,
+	Member,
+	MitraPkl,
+	StatusPengajuan,
+	Student
+} from './types.ts';

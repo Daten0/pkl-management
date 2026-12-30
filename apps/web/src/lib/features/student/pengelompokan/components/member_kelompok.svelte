@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { MemberStatus, type Member } from '#lib/features/student/pengelompokan/types.ts';
+	import { formatKelas } from '#lib/utils/kelas.ts';
 
 	let { 
 		groupMembers = $bindable<Member[]>([]), 
@@ -54,7 +55,7 @@
 						<tr class="hover:bg-orange-50/50 transition-colors">
 							<td class="px-4 py-3 font-medium text-[#6f4e37]">{member.nisn}</td>
 							<td class="px-4 py-3">{member.nama}</td>
-							<td class="px-4 py-3">{member.kelas}</td>
+							<td class="px-4 py-3">{formatKelas(member.kelas)}</td>
 							<td class="px-4 py-3 text-[#6f4e37]/70 truncate max-w-[150px]">{member.program}</td>
 							<td class="px-4 py-3">
 								<span class="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded border {statusStyles[member.status]}">

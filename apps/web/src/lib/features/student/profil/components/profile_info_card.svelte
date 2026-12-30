@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { NAMA_KELAS, formatKelas } from '#lib/utils/kelas.ts';
+	import { PROGRAM_KEAHLIAN } from '../constants.ts';
 	import type { ProfileField, StudentProfile } from '../types.ts';
 	import ProfileFieldInput from './profile_field.svelte';
 
@@ -29,9 +31,17 @@
 			field="programKeahlian"
 			label="Program Keahlian"
 			value={profile.programKeahlian}
+			options={PROGRAM_KEAHLIAN}
 			onSave={onSaveField}
 		/>
 
-		<ProfileFieldInput field="kelas" label="Kelas" value={profile.kelas} onSave={onSaveField} />
+		<ProfileFieldInput
+			field="kelas"
+			label="Kelas"
+			value={profile.kelas}
+			displayValue={formatKelas(profile.kelas)}
+			options={NAMA_KELAS}
+			onSave={onSaveField}
+		/>
 	</div>
 </div>

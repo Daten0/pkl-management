@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { NAMA_KELAS, type NamaKelas } from '#lib/utils/kelas.ts';
+
 	let nis = $state('');
 	let nama = $state('');
 	let password = $state('');
 	let program = $state('');
-	let kelas = $state('');
+	let kelas = $state<NamaKelas | ''>('');
 
 	function handleDaftar() {
 		console.log('Daftar:', { nis, nama, program, kelas });
@@ -44,8 +46,13 @@
 		</div>
 
 		<div class="space-y-1.5">
-			<label for="kelas" class="block text-sm font-semibold text-slate-700">Kelas</label>
-			<input id="kelas" type="text" bind:value={kelas} placeholder="Contoh: X RPL 1" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition" />
+			<label for="kelas" class="block text-sm font-semibold text-slate-700">Kelas (Tingkat XII)</label>
+			<select id="kelas" bind:value={kelas} class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition appearance-none">
+				<option value="">Pilih kelas</option>
+				{#each NAMA_KELAS as nama (nama)}
+					<option value={nama}>{nama}</option>
+				{/each}
+			</select>
 		</div>
 
 		<button type="submit" class="w-full rounded-xl bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold text-base py-3.5 shadow-lg shadow-orange-500/20 transition-colors duration-200">

@@ -13,10 +13,11 @@
 	// Menu khusus Guru Pembimbing
 	const menus = [
 		{ name: 'Dashboard', icon: '📊', href: '/guru/dashboard' },
-		{ name: 'Kelompok PKL', icon: '👥', href: '#' },
-		{ name: 'Data Siswa', icon: '👨‍🎓', href: '#' },
+		{ name: 'Grup PKL', icon: '👥', href: '#' },
+		{ name: 'Siswa Bimbimngan', icon: '👨‍🎓', href: '#' },
+		{ name: 'Aksi', icon: '🗒️', href: '#' },
 		{ name: 'Penilaian', icon: '⭐', href: '#' },
-		{ name: 'Profil Guru', icon: '👨‍🏫', href: '#' }
+		{ name: 'Profil Guru', icon: '👨‍🏫', href: '/guru/profil' }
 	];
 
 	function handleKeydown(event: KeyboardEvent) {

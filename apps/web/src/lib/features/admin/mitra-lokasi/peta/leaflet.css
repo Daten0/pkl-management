@@ -1,0 +1,27 @@
+.mitra-peta.leaflet-container {
+	font-family: inherit;
+	background: #f1f5f9;
+}
+
+.mitra-peta .leaflet-control-zoom.leaflet-bar a {
+	width: 44px;
+	height: 44px;
+	line-height: 44px;
+	font-size: 1.5rem;
+}
+
+.mitra-peta .leaflet-control-zoom.leaflet-bar {
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+.mitra-peta .leaflet-control-attribution {
+	font-size: 12px;
+	line-height: 1.35;
+	padding: 2px 6px;
+}
+
+.mitra-peta-marker {
+	background: transparent;
+	border: 0;
+}

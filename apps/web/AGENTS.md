@@ -310,9 +310,57 @@ Pemeriksaan tambahan sebelum menyatakan refactor/fitur selesai:
 - Import dari luar fitur memakai barrel `index.ts`.
 - Tidak ada folder kosong baru di `src/lib/features/`.
 - Tidak ada import lintas role.
+- Untuk pekerjaan surat atau lembar cetak, ikuti verifikasi tambahan di Bagian 9.
 - Smoke test URL utama:
   - `/siswa/login`, `/siswa/daftar`, `/siswa/dashboard`
   - `/siswa/pengelompokan/create`, `/siswa/pengelompokan/1`
   - `/siswa/presensi`, `/siswa/logbook`, `/siswa/berkas`, `/siswa/preview`
   - `/guru/dashboard`, `/admin/dashboard`
 - URL publik tidak berubah setelah refactor.
+
+## 9. Format Surat & Lembaran Cetak
+
+Bagian ini berlaku untuk surat resmi dan dokumen cetak, termasuk `/admin/surat-pkl-siswa`.
+
+### 9.1 Prinsip Umum
+- Surat adalah dokumen cetak, bukan halaman dashboard. Pratinjau di layar dan hasil cetak harus berasal dari komponen yang sama.
+- Warna surat: latar putih, teks hitam, font serif untuk isi surat. Palet A hanya untuk chrome UI di luar kertas (toolbar, panel pengaturan).
+- Jangan menduplikasi markup surat untuk layar dan cetak. Perbedaan cukup lewat kelas `print:` dan aturan `@page`.
+- Data identitas tetap surat disimpan di `constants.ts`; data yang dapat diubah pengguna disimpan di state bertipe. Nilai yang belum tersedia ditampilkan sebagai `...`, bukan data palsu.
+
+### 9.2 Struktur Surat
+
+Urutan standar: kop sekolah (logo kiri, identitas, logo kanan, garis ganda), tanggal, blok Nomor/Lampiran/Perihal, alamat tujuan, isi surat, tabel peserta/data, dan blok tanda tangan.
+
+- Tanda tangan digital tampil di atas nama penandatangan.
+- Label jabatan mengikuti template resmi, bukan diasumsikan "Kepala Sekolah".
+- Nomor surat mengikuti format template; hanya bagian yang memang variabel yang dapat diedit.
+
+### 9.3 Kertas & Cetak
+
+- Ukuran kertas adalah data bertipe, bukan nilai CSS tersebar: A4 `210 × 297 mm`, F4 `215 × 330 mm`, F4 varian `210 × 330 mm`; default A4.
+- Satu daftar ukuran dipakai oleh pratinjau, pemilihan ukuran, dan aturan cetak.
+- Aturan `@page` ditulis di `<svelte:head>` atau `<style>` komponen surat, memakai dimensi kertas terpilih dan margin yang sesuai template.
+- Saat dicetak, hanya surat yang tampil. Layout route wajib memakai `print:hidden` pada sidebar, header, footer, dan toolbar, serta `print:bg-white`, `print:h-auto`, dan `print:overflow-visible` pada wrapper.
+- Border, bayangan, radius, dan latar UI dilepas saat cetak. Blok tanda tangan dan baris tabel memakai `break-inside-avoid`.
+- Tombol "Preview Surat"/"Cetak / Simpan PDF" memanggil `window.print()`. Tidak membuat route cetak terpisah, modal PDF, atau pustaka PDF.
+
+### 9.4 Tampilan Layar
+
+- Pratinjau memakai rasio dan lebar maksimum kertas terpilih; isi tidak dipotong di layar sempit dan boleh memanjang agar tetap terbaca.
+- Tata letak pengaturan surat: surat di kiri, pengaturan di kanan dengan grid dua kolom pada `lg+`, satu kolom di bawahnya. Urutan DOM surat lalu pengaturan agar mobile tetap alami.
+- Teks surat minimal 12 px di layar dan tidak boleh menyebabkan scroll horizontal pada 320–390 px.
+
+### 9.5 Inline Edit Pengaturan
+
+- Mengikuti pola `profile_field.svelte` di profil admin: mode tampilan dengan tombol pensil, mode edit dengan Batal/Simpan, Enter menyimpan, Escape membatalkan, fokus kembali ke tombol pensil.
+- Draft lokal per field; pratinjau hanya berubah setelah Simpan berhasil. Validasi kosong/format tampil di bawah field.
+- Editor khusus untuk nomor, tahun pelajaran, pilihan kertas, dan unggahan gambar (JPG/PNG, maksimal 2 MB). Hapus gambar baru berlaku setelah Simpan.
+
+### 9.6 Verifikasi Wajib Surat
+
+- `bun run check` dan `bun run build` lulus.
+- Periksa grid 360, 390, 768, 1024, dan 1440 px: tidak ada scroll horizontal, dua kolom hanya pada breakpoint yang ditentukan.
+- Uji semua inline edit: Enter, Escape, kosong, fokus, Simpan, Batal.
+- Uji ketiga ukuran kertas terhadap rasio pratinjau dan aturan `@page`.
+- Buka dialog cetak, simpan PDF: hanya surat tercetak, ukuran halaman sesuai, isi muat satu halaman.

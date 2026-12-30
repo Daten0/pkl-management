@@ -1,5 +1,7 @@
 <script lang="ts">
-	let { status }: { status: 'Diverifikasi' | 'Pending' | 'Dibatalkan' | 'Belum Dikirim' } = $props();
+	import type { StatusPengajuan } from '../../types.ts';
+
+	let { status }: { status: StatusPengajuan } = $props();
 
 	const statusBadgeClass = $derived.by(() => {
 		switch (status) {
