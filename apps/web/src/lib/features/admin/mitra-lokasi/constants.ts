@@ -14,6 +14,7 @@ export const SEMUA_PROGRAM = 'Semua' as const;
 
 export const PAGE_SIZE = 5;
 export const MAX_PAGE_BUTTONS = 5;
+export const TAMPILKAN_SURAT_MOU: boolean = false;
 
 export const PETA_MAKASSAR = { latitude: -5.1477, longitude: 119.4327 } as const;
 export const PETA_ZOOM_AWAL = 14;

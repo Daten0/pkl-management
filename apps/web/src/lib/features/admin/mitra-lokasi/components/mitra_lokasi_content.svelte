@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { INITIAL_MITRA, PAGE_SIZE, SEMUA_PROGRAM } from '../constants.ts';
+	import {
+		INITIAL_MITRA,
+		PAGE_SIZE,
+		SEMUA_PROGRAM,
+		TAMPILKAN_SURAT_MOU
+	} from '../constants.ts';
 	import type {
 		FilterProgram,
 		MitraDialogState,
@@ -160,7 +165,7 @@
 	}
 </script>
 
-{#if previewId !== null}
+{#if TAMPILKAN_SURAT_MOU && previewId !== null}
 	<MitraMoUViewer mitra={previewMitra} status={previewStatus} onKembali={handleClosePreview} />
 {:else}
 	<div class="mx-auto w-full max-w-7xl space-y-6">

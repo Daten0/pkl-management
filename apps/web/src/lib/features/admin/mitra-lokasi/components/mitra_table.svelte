@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MAX_PAGE_BUTTONS } from '../constants.ts';
+	import { MAX_PAGE_BUTTONS, TAMPILKAN_SURAT_MOU } from '../constants.ts';
 	import type { MitraLokasi, StatusKontrak } from '../types.ts';
 	import { formatPeriodeKontrakPendek, statusKontrak } from '../utils/kontrak.ts';
 	import { formatKoordinat, formatRadius } from '../utils/mitra.ts';
@@ -106,7 +106,7 @@
 	<div class="flex min-w-0 flex-col items-start gap-1.5">
 		{@render badgeStatus(status)}
 		<p class="text-xs text-[#6f4e37]/70">{formatPeriodeKontrakPendek(mitra.kontrak)}</p>
-		{#if status === 'Aktif'}
+		{#if TAMPILKAN_SURAT_MOU && status === 'Aktif'}
 			<button
 				type="button"
 				onclick={() => onLihatMoU(mitra)}
